@@ -4,6 +4,10 @@ Acordes es una PWA para explorar tonalidades, digitaciones de guitarra e inversi
 
 La caché v15 instala los estilos, las fuentes y los instrumentos como un conjunto. Cierra las pestañas antiguas para que se active la actualización. En Android, abre la web en el navegador y usa la opción de instalar la aplicación. [Abrir Acordes](https://flinttgaverdale.github.io/acordes/)
 
+## Descarga
+
+[ZIP de Acordes v15](downloads/Acordes-Web-v15.zip) · [Suma SHA-256](downloads/SHA256SUMS-Acordes-v15.txt)
+
 ## Verificación
 
 Con Playwright y Chromium disponibles, sirve la raíz con `python3 -m http.server 4253` y ejecuta `node tests/browser-smoke.cjs`. La prueba recorre guitarra individual, dúo, conducción de voces y piano en cuatro tamaños, además de comprobar el foco del círculo, los selectores, la carga sin conexión y la conservación de la caché de Cinemático. Puedes indicar un archivo local de axe-core con `ACORDES_AXE_SCRIPT` para medir accesibilidad.
