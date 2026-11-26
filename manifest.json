@@ -1,13 +1,13 @@
 {
   "name": "Acordes · Guitarra y Piano",
   "short_name": "Acordes",
-  "description": "Círculo de quintas, guitarra con cuatro afinaciones y piano con inversiones, acordes extendidos y voicings de jazz.",
+  "description": "Círculo de quintas, guitarra con cuatro afinaciones y piano con acordes e inversiones completas.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#121619",
-  "theme_color": "#121619",
+  "background_color": "#171A1C",
+  "theme_color": "#171A1C",
   "lang": "es",
   "icons": [
     {

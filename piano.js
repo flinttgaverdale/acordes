@@ -121,7 +121,7 @@ function fillPianoQualities(){
     }
   }
   const allowed=[...select.options].map(o=>o.value);
-  select.value=allowed.includes(prev)?prev:(instrument==="piano"?"9":"maj");
+  select.value=allowed.includes(prev)?prev:"maj";
 }
 const guitarResults=drawResults;
 drawResults=function(){
@@ -143,8 +143,8 @@ function switchInstrument(next){
   const piano=instrument==="piano";
   document.getElementById("guitarTab").classList.toggle("on",!piano);
   document.getElementById("pianoTab").classList.toggle("on",piano);
-  document.getElementById("guitarTab").setAttribute("aria-selected",String(!piano));
-  document.getElementById("pianoTab").setAttribute("aria-selected",String(piano));
+  document.getElementById("guitarTab").setAttribute("aria-pressed",String(!piano));
+  document.getElementById("pianoTab").setAttribute("aria-pressed",String(piano));
   document.getElementById("tuningPanel").hidden=piano;
   document.getElementById("legendGuitar").hidden=piano;
   document.getElementById("legendPiano").hidden=!piano;

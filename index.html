@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#15161a">
+<meta name="theme-color" content="#171A1C">
 <title>Acordes · Afinaciones</title>
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,320 +11,29 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Acordes">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
-  :root{
-    --bg:#0f1013;
-    --surface:#16181d;
-    --surface2:#1d2027;
-    --line:#252932;
-    --line2:#31363f;
-    --txt:#f2f4f8;
-    --dim:#8b93a1;
-    --dim2:#5f6875;
-    --accent:#f0b45c;
-    --accent-ink:#1a1206;
-    --ok:#7fcf9c;
-    --err:#e08a72;
-    --radius:16px;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased; font-size:16px;}
-  body{padding:26px 18px 56px; max-width:720px; margin:0 auto;}
-
-  /* ---------- cabecera ---------- */
-  header{margin-bottom:26px;}
-  h1{font-size:1.5rem;margin:0;font-weight:650;letter-spacing:-.02em;}
-  .sub{color:var(--dim);font-size:.82rem;margin:6px 0 0;font-weight:400;}
-
-  /* ---------- secciones: sin cajas, solo aire ---------- */
-  section{margin-bottom:26px;}
-  .lbl{display:block;font-size:.7rem;color:var(--dim2);margin-bottom:9px;
-    text-transform:uppercase;letter-spacing:.12em;font-weight:600;}
-
-  /* ---------- inputs ---------- */
-  select,input[type=text]{
-    width:100%;background:var(--surface);color:var(--txt);
-    border:1px solid var(--line);border-radius:var(--radius);
-    padding:13px 14px;font-size:1rem;font-family:inherit;
-    transition:border-color .16s ease, background .16s ease;}
-  select{appearance:none;-webkit-appearance:none;padding-right:38px;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%238b93a1' stroke-width='1.7' fill='none' stroke-linecap='round'/></svg>");
-    background-repeat:no-repeat;background-position:right 14px center;}
-  select:focus,input:focus{outline:none;border-color:var(--accent);}
-
-  /* ---------- campo de acorde, protagonista ---------- */
-  input#chordInput{
-    font-size:2.1rem;font-weight:600;letter-spacing:-.01em;
-    text-align:center;padding:22px 14px;
-    background:transparent;border:none;
-    border-bottom:1.5px solid var(--line2);border-radius:0;
-    caret-color:var(--accent);}
-  input#chordInput:focus{border-bottom-color:var(--accent);}
-  input#chordInput::placeholder{font-weight:300;color:var(--dim2);}
-
-  .hint{font-size:.8rem;margin-top:11px;text-align:center;min-height:1.2em;
-    font-variant-numeric:tabular-nums;}
-  .hint .ok{color:var(--accent);font-weight:600;}
-  .hint .obj{color:var(--dim);}
-  .hint .err{color:var(--err);}
-
-  /* ---------- editor de afinación ---------- */
-  .tuner{display:flex;gap:8px;justify-content:center;margin-top:14px;}
-  .strcol{display:flex;flex-direction:column;align-items:center;gap:5px;}
-  .strcol .nm{font-size:.62rem;color:var(--dim2);letter-spacing:.05em;}
-  .strcol select{padding:8px 2px;font-size:.85rem;text-align:center;
-    border-radius:11px;background-position:right 4px center;background-size:8px;}
-
-  .meta{font-size:.72rem;color:var(--dim2);margin-top:11px;text-align:center;
-    font-variant-numeric:tabular-nums;}
-
-  /* ---------- chips ---------- */
-  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px;}
-  .chip{background:transparent;border:1px solid var(--line2);border-radius:999px;
-    padding:7px 14px;font-size:.83rem;cursor:pointer;color:var(--dim);
-    font-family:inherit;transition:all .14s ease;}
-  .chip:active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
-
-  /* ---------- toggle segmentado ---------- */
-  .toggle{display:flex;gap:4px;margin-top:22px;background:var(--surface);
-    border-radius:999px;padding:4px;border:1px solid var(--line);}
-  .toggle button{flex:1;background:transparent;color:var(--dim);border:none;
-    border-radius:999px;padding:10px;font-size:.84rem;cursor:pointer;
-    font-family:inherit;transition:all .16s ease;font-weight:500;}
-  .toggle button.on{background:var(--surface2);color:var(--txt);font-weight:600;
-    box-shadow:0 1px 3px rgba(0,0,0,.35);}
-
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-
-  /* ---------- resultados ---------- */
-  .count{font-size:.86rem;color:var(--dim);margin-bottom:22px;line-height:1.5;}
-  .count b{color:var(--txt);font-weight:650;}
-
-  .shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
-
-  .shape{background:var(--surface);border:1px solid var(--line);
-    border-radius:var(--radius);padding:16px 14px 12px;}
-  .shape .head{display:flex;justify-content:space-between;align-items:baseline;
-    margin-bottom:14px;gap:8px;}
-  .shape .cname{font-weight:650;font-size:1.05rem;letter-spacing:-.01em;}
-  .shape .pos{font-size:.66rem;color:var(--dim2);white-space:nowrap;
-    letter-spacing:.03em;font-variant-numeric:tabular-nums;}
-
-  table.tab{border-collapse:collapse;width:100%;margin-top:13px;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
-  table.tab td{padding:0;line-height:1.35;}
-  table.tab .sname{font-size:.66rem;color:var(--dim2);padding-right:8px;
-    width:1.6em;text-align:right;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
-  table.tab .nut{color:var(--line2);font-size:.95rem;}
-  table.tab .fretxt{color:var(--txt);font-weight:600;font-size:.86rem;
-    padding:0 5px;min-width:1.4em;text-align:center;display:inline-block;}
-  table.tab .fretxt.mute{color:var(--err);font-weight:400;}
-  table.tab .fretxt.open{color:var(--ok);}
-
-  .diagwrap{display:flex;justify-content:center;}
-  svg.diag{display:block;}
-
-  .empty{color:var(--dim);font-size:.9rem;text-align:center;
-    padding:44px 20px;line-height:1.6;}
-
-  /* ---------- botón principal ---------- */
-  button.go{width:100%;background:var(--accent);color:var(--accent-ink);
-    border:none;border-radius:var(--radius);padding:15px;font-size:.98rem;
-    font-weight:650;cursor:pointer;font-family:inherit;
-    transition:opacity .14s ease;margin-top:22px;}
-  button.go:active{opacity:.82;}
-
-  /* ---------- divisor sutil ---------- */
-  .rule{height:1px;background:var(--line);border:none;margin:26px 0;}
-
-/* Interfaz simplificada: círculo + elección + cuatro posiciones */
-:root{--bg:#121619;--surface:#1b2124;--surface2:#242c2f;--line:#323b3d;--line2:#455053;--txt:#f1f0e9;--dim:#adb6b3;--dim2:#87938f;--accent:#dfba7b;--accent-ink:#252018}
-html,body{max-width:none}
-body{max-width:1040px;padding:25px 23px 60px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-header h1{font-size:1.65rem;letter-spacing:-.035em}
-header .sub{font-size:.84rem}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
-.topline{font-size:.7rem;color:var(--dim2);text-transform:uppercase;letter-spacing:.12em}
-.sectionhead{font-size:1rem;font-weight:650;margin:0 0 13px;letter-spacing:-.015em}
-.num{color:var(--accent);font-size:.74rem;margin-right:7px}
-.tuning-panel{display:flex;gap:17px;align-items:center;justify-content:space-between;margin-bottom:15px}
-.tuning-panel .sectionhead{margin:0}
-.tuning-right{display:flex;align-items:center;gap:11px}
-#preset{width:220px}
-#strings{display:flex;gap:5px}
-.stringnote{min-width:28px;text-align:center;background:var(--surface2);border:1px solid var(--line2);color:var(--dim);padding:8px 5px;border-radius:8px;font-size:.78rem;font-weight:600}
-.main-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-#circle{display:flex;align-items:center;justify-content:center;min-height:325px}
-#circle svg{width:100%;max-width:345px;display:block}
-.wheel-sector{cursor:pointer;transition:filter .16s}
-.wheel-sector:hover{filter:brightness(1.2)}
-.wheel-sector:focus-visible{outline:none;filter:brightness(1.2)}
-.wheel-sector path{stroke:var(--bg);stroke-width:2}
-.wheel-sector text{pointer-events:none}
-.wheelhint{text-align:center;font-size:.76rem;color:var(--dim);margin:6px 0 0}
-.wheelhint b{color:var(--txt)}
-.currentkey{font-size:1.7rem;font-weight:700;letter-spacing:-.045em;margin:4px 0 2px}
-.keyhint{font-size:.8rem;color:var(--dim);margin:0 0 15px}
-.chordmode{display:flex;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:11px;width:max-content;max-width:100%;margin-bottom:13px}
-.chordmode button{background:none;color:var(--dim);border:0;padding:8px 13px;border-radius:8px;cursor:pointer;font-size:.84rem}
-.chordmode button.on{background:var(--accent);color:var(--accent-ink);font-weight:680}
-#degreeChords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.degree{display:flex;align-items:center;gap:10px;background:var(--surface2);color:var(--txt);border:1px solid var(--line2);border-radius:11px;min-height:56px;text-align:left;padding:9px 11px;cursor:pointer}
-.degree .roman{color:var(--dim2);font-size:.73rem;min-width:30px}
-.degree strong{font-size:1.1rem;white-space:nowrap}
-.degree.on{background:#382f22;border-color:var(--accent)}
-.degree.on .roman{color:var(--accent)}
-#extraToggle{display:block;background:transparent;border:0;padding:13px 0 0;color:var(--dim);font-size:.8rem;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-#extraBox{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
-#extraBox .grid2 select{width:100%}
-.results-panel{margin-top:15px}
-.results-top{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:14px}
-.results-top .sectionhead{margin:0 0 3px}
-#chosenChord{color:var(--accent)}
-#notesLine{font-size:.8rem;color:var(--dim)}
-#count{font-size:.79rem;white-space:nowrap;color:var(--dim);margin:5px 0 0}
-.shapes{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.shape{background:var(--surface2);padding:14px 8px;border-color:var(--line2)}
-.shape .head{justify-content:space-between;gap:7px;margin:0 5px 9px}
-.shape .cname{font-size:.92rem;color:var(--accent)}
-.shape .pos{font-size:.66rem}
-.diagwrap{width:100%}
-svg.diag{width:100%;max-width:171px;height:auto}
-table.tab{width:auto;margin:10px auto 0}
-table.tab .fretxt{font-size:.8rem}
-#empty{color:var(--dim);font-size:.85rem;padding:15px}
-.legend{font-size:.78rem;color:var(--dim);margin:12px 0 0}
-.legend b{color:var(--accent)}
-footer{text-align:center;font-size:.74rem;color:var(--dim2);margin:28px 0 0}
-[hidden]{display:none!important}
-@media(max-width:760px){body{padding:17px 13px 45px}.main-grid{grid-template-columns:1fr}.shapes{grid-template-columns:repeat(2,minmax(0,1fr))}.tuning-panel{flex-wrap:wrap;align-items:start}.tuning-panel .sectionhead{margin:0}.tuning-right{width:100%;justify-content:space-between}.topline{display:none}#circle{min-height:0}#circle svg{max-width:315px}}
-@media(max-width:440px){.panel{padding:14px}.tuning-panel{gap:10px}.tuning-right{display:block}#preset{width:100%;margin-bottom:9px}#strings{justify-content:center}.stringnote{flex:1}.degree strong{font-size:1rem}.shape{padding:12px 5px}.shape .head{margin:0 4px 8px}.shape .pos{font-size:.59rem}.results-top{align-items:start}.wheelhint{font-size:.72rem}}
-
-/* Dos guitarras: propuestas en pareja, sin controles extra en la rueda. */
-.duo-switch{display:flex;gap:3px;padding:3px;background:var(--bg);border:1px solid var(--line);
-  border-radius:10px;width:max-content;max-width:100%;margin:0 0 13px}
-.duo-switch button{font:inherit;font-size:.78rem;font-weight:550;cursor:pointer;border:0;
-  border-radius:7px;background:transparent;color:var(--dim);padding:9px 12px}
-.duo-switch button.on{color:var(--accent-ink);background:var(--accent);font-weight:680}
-.duo-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.duo-pairs{display:grid;gap:13px}
-.duo-pair{background:var(--surface);border:1px solid var(--line2);border-radius:13px;padding:12px}
-.duo-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 10px}
-.duo-heading strong{color:var(--txt);font-size:.85rem}
-.duo-heading span{color:var(--dim);font-size:.71rem}
-.duo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.duo-grid .shape{min-width:0;padding:11px 7px}
-.duo-grid .shape .head{display:block;margin:0 4px 5px}
-.duo-grid .shape .cname{display:block;font-size:.82rem}
-.duo-grid .shape .pos{display:block;font-size:.69rem;white-space:normal;margin-top:3px;color:var(--dim)}
-.duo-grid .shape .meta{font-size:.72rem;color:var(--dim);text-align:center;line-height:1.5;overflow-wrap:anywhere}
-.duo-notes{font-size:.72rem;color:var(--txt);text-align:center;line-height:1.4;overflow-wrap:anywhere;margin-top:6px}
-.duo-frets{font-size:.67rem;color:var(--dim);text-align:center;line-height:1.4;overflow-wrap:anywhere;margin-top:4px}
-.duo-hint{font-size:.74rem;color:var(--dim);line-height:1.45;margin:10px 3px 0}
-@media(max-width:440px){.duo-pair{padding:9px}.duo-grid{gap:7px}.duo-grid .shape{padding:9px 4px}}
-/* Una sola guitarra base y tres alternativas: evita repetir diagramas. */
-.duo-main{border:1px solid var(--line2);border-radius:12px;background:var(--surface);padding:12px}
-.duo-part-title,.duo-options-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 11px}
-.duo-part-title strong,.duo-options-title strong{font-size:.86rem;color:var(--txt)}
-.duo-part-title span,.duo-options-title span{font-size:.73rem;color:var(--dim)}
-.duo-main-card{display:flex;justify-content:center}
-.duo-main-card>.shape{width:min(100%,270px);padding:11px 12px}
-.duo-main-card .shape .head{display:block}
-.duo-main-card .shape .cname{font-size:.81rem;color:var(--accent)}
-.duo-main-card .shape .pos{display:block;margin-top:4px}
-.duo-main-card .duo-notes{font-size:.74rem}
-.duo-main>.duo-hint{margin:8px 3px 0;text-align:center}
-.duo-options-title{margin:5px 2px 0}
-.duo-alternatives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.duo-alt{border:1px solid var(--line2);border-radius:12px;background:var(--surface2);padding:10px 7px}
-.duo-alt-head{min-height:32px;display:flex;align-items:center;padding:0 4px 7px}
-.duo-alt-head strong{color:var(--accent);font-size:.78rem;line-height:1.3;font-weight:650}
-.duo-alt .shape{padding:9px 4px;border:0;background:transparent}
-.duo-alt .shape .head{margin:0 4px 7px;display:block}
-.duo-alt .shape .cname{font-size:.73rem;color:var(--txt)}
-.duo-alt .shape .pos{display:block;white-space:normal;font-size:.68rem;margin-top:3px}
-.duo-alt>.duo-hint{margin:8px 3px 2px}
-@media(max-width:600px){
- .duo-alternatives{grid-template-columns:repeat(2,minmax(0,1fr))}
- .duo-alt:last-child:nth-child(odd){grid-column:1/-1;max-width:290px;width:100%;justify-self:center}
-}
-@media(max-width:380px){
- .duo-part-title,.duo-options-title{flex-wrap:wrap}
- .duo-alternatives{gap:7px}.duo-alt{padding:8px 4px}
-}
-/* El análisis del enlace permanece plegado hasta que se consulta. */
-.motion-panel{border:1px solid var(--line2);border-radius:12px;background:var(--surface);
-  margin-top:13px;overflow:hidden}
-.motion-panel summary{display:flex;gap:9px;align-items:center;justify-content:space-between;
-  cursor:pointer;list-style:none;padding:13px 14px;font-size:.83rem;color:var(--txt);
-  font-weight:650}
-.motion-panel summary::-webkit-details-marker{display:none}
-.motion-panel summary::after{content:"⌄";color:var(--accent);font-size:1.12rem;line-height:1}
-.motion-panel[open] summary::after{content:"⌃"}
-.motion-panel summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.motion-panel summary small{font-size:.77rem;color:var(--accent);font-weight:550;margin-left:auto}
-.motion-body{padding:0 12px 14px}
-.motion-intro,.motion-line{font-size:.77rem;line-height:1.5;color:var(--dim);margin:0 4px 12px}
-.motion-line{color:var(--txt);margin:0 2px 6px}
-.motion-line strong{color:var(--accent)}
-.motion-phase{background:var(--surface2);border:1px solid var(--line2);
-  border-radius:12px;padding:10px 9px}
-.motion-phase h3{font-size:.83rem;font-weight:650;margin:1px 4px 10px}
-.motion-direction{text-align:center;color:var(--accent);font-size:1.4rem;padding:5px}
-.motion-analysis{border-top:1px solid var(--line2);margin-top:13px;padding:12px 4px 3px}
-@media(max-width:440px){.motion-panel summary{padding:12px 10px;gap:6px}
-  .motion-panel summary small{font-size:.7rem}.motion-body{padding:0 8px 12px}}
-/* Instrumentos: un solo círculo y motor armónico, resultados específicos */
-.instrument-tabs{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--line);margin:0 0 16px}
-.instrument-tabs button{font:inherit;font-size:.93rem;padding:12px 24px;margin-bottom:-1px;cursor:pointer;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--dim);font-weight:600}
-.instrument-tabs button.on{border-bottom-color:var(--accent);color:var(--accent)}
-.instrument-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.is-piano .shapes{grid-template-columns:repeat(2,minmax(0,1fr))}
-.is-piano .shape{padding:16px;min-width:0}
-.piano-card .head{align-items:center;margin:0 0 14px;flex-wrap:wrap}
-.piano-card .cname{font-size:.96rem}
-.piano-card .pos{font-size:.7rem}
-.piano-keyboard{display:flex;align-items:center;justify-content:center;min-height:117px;width:100%;overflow:hidden}
-.piano-svg{display:block;width:100%;height:auto;max-height:145px;object-fit:contain}
-.piano-hand{font-size:.82rem;color:var(--txt);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
-.piano-hand b{display:inline-block;color:#79aac5;font-size:.77rem;margin-right:6px;min-width:56px}
-.piano-hand + .piano-hand b{color:var(--accent)}
-.piano-omitted{color:var(--dim);font-size:.72rem;line-height:1.4;margin-top:7px}
-.legend-left{color:#79aac5!important}
-@media(max-width:700px){.is-piano .shapes{grid-template-columns:1fr}}
-
-
-.engine-info{font-size:.69rem;color:var(--dim2);margin:6px 0 0;line-height:1.45}
-.engine-info[hidden]{display:none}
-/* Discreta referencia de procedencia, solo en variantes Open D. */
-.duo-source{margin:4px 0 0;color:var(--dim2);font-size:.65rem;text-align:center;letter-spacing:.01em}
-</style>
+<link rel="stylesheet" href="acordes.css">
 </head>
 <body>
 <header><div><h1>Acordes</h1><p class="sub" id="appSubtitle">Círculo de quintas · Guitarra</p></div><div class="topline">6 CUERDAS</div></header>
-<nav class="instrument-tabs" role="tablist" aria-label="Instrumento">
-  <button type="button" id="guitarTab" class="on" role="tab" aria-selected="true">Guitarra</button>
-  <button type="button" id="pianoTab" role="tab" aria-selected="false">Piano</button>
-</nav>
+<main><div class="instrument-tabs" role="group" aria-label="Instrumento">
+  <button type="button" id="guitarTab" class="on" aria-pressed="true">Guitarra</button>
+  <button type="button" id="pianoTab" aria-pressed="false">Piano</button>
+</div>
 <section class="panel tuning-panel" id="tuningPanel">
 <h2 class="sectionhead"><span class="num" id="tuningIndex">01</span> Afinación</h2>
-<div class="tuning-right"><select id="preset" aria-label="Afinación"></select><div id="strings" aria-label="Notas de cuerda grave a aguda"></div></div>
+<div class="tuning-right"><select id="preset" aria-label="Afinación"></select><div id="strings" role="group" aria-label="Notas de cuerda grave a aguda"></div></div>
 </section>
-<main class="main-grid">
-<section class="panel"><h2 class="sectionhead"><span class="num" id="keyIndex">02</span> Tonalidad</h2><div id="circle" aria-label="Círculo de quintas interactivo"></div><p class="wheelhint"><b>Exterior</b> mayor &nbsp;·&nbsp; <b>Interior</b> menor</p></section>
+<div class="main-grid">
+<section class="panel"><h2 class="sectionhead"><span class="num" id="keyIndex">02</span> Tonalidad</h2><div id="circle"></div><p class="wheelhint"><b>Exterior</b> mayor &nbsp;·&nbsp; <b>Interior</b> menor</p></section>
 <section class="panel">
 <h2 class="sectionhead"><span class="num" id="chordIndex">03</span> Acorde</h2>
 <div class="currentkey" id="keyName">Do mayor</div><p class="keyhint" id="keyHint">Elige uno de los acordes de la tonalidad.</p>
 <div class="chordmode"><button type="button" id="triads" class="on" aria-pressed="true">Tríadas</button><button type="button" id="sevenths" aria-pressed="false">Séptimas</button></div>
-<div id="degreeChords" aria-label="Acordes de la tonalidad"></div>
-<button type="button" id="extraToggle" aria-expanded="false">Elegir otro acorde</button>
+<div id="degreeChords" role="group" aria-label="Acordes de la tonalidad"></div>
+<button type="button" id="extraToggle" aria-controls="extraBox" aria-expanded="false">Elegir otro acorde</button>
 <div id="extraBox" hidden><div class="grid2"><select id="root" aria-label="Nota fundamental"></select><select id="quality" aria-label="Tipo de acorde"></select></div></div>
 </section>
-</main>
+</div>
 <section class="panel results-panel" id="results">
 <div class="results-top"><div><h2 class="sectionhead"><span class="num" id="resultIndex">04</span> <span id="resultKind">Posiciones de </span><span id="chosenChord">C</span></h2><div id="notesLine">C · E · G</div><div class="engine-info" id="engineInfo" aria-live="polite">Motor Open D · v14</div></div><div id="count">4 diagramas</div></div>
 <div class="duo-switch" id="duoSwitch" role="group" aria-label="Propuestas para una o dos guitarras">
@@ -340,6 +49,7 @@ footer{text-align:center;font-size:.74rem;color:var(--dim2);margin:28px 0 0}
 <p class="legend" id="legendGuitar"><b>●</b> traste pulsado &nbsp;·&nbsp; ○ cuerda al aire &nbsp;·&nbsp; × no tocar. Diagramas: 6.ª cuerda a 1.ª.</p>
 <p class="legend" id="legendPiano" hidden><b>●</b> notas del acorde resaltadas. Cada inversión muestra las notas de grave a aguda; la nota más grave aparece después de /.</p>
 </section>
+</main>
 <footer id="footerText">Posiciones calculadas según la afinación seleccionada</footer>
 <script>
 
@@ -770,7 +480,9 @@ function drawResults(){
 }
 function render(){drawCircle();drawChords();drawResults();}
 function chooseWheel(el){
+ const restoreFocus=document.activeElement===el;
  currentKey=el.dataset.key;currentMode=el.dataset.mode;degree=0;custom=false;render();
+ if(restoreFocus)document.querySelector('#circle [aria-pressed="true"]').focus({preventScroll:true});
 }
 function boot(){
  const preset=document.getElementById("preset");
@@ -806,7 +518,9 @@ function boot(){
  });
  document.getElementById("degreeChords").addEventListener("click",e=>{
   const el=e.target.closest("[data-degree]");if(!el)return;
+  const restoreFocus=document.activeElement===el;
   degree=Number(el.dataset.degree);custom=false;drawChords();drawResults();
+  if(restoreFocus)document.querySelector('#degreeChords [aria-pressed="true"]').focus({preventScroll:true});
  });
  document.getElementById("triads").addEventListener("click",()=>{useSevenths=false;drawChords();drawResults();});
  document.getElementById("sevenths").addEventListener("click",()=>{useSevenths=true;drawChords();drawResults();});
@@ -816,11 +530,11 @@ function boot(){
  showStrings();render();
 }
 boot();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=15",{updateViaCache:"none"}).catch(()=>{}));
 
 
 </script>
-<script src="./piano.js?v=6"></script>
+<script src="./piano.js?v=7"></script>
 <script src="./guitar-duo.js?v=7"></script>
 <script src="./guitar-motion.js?v=2"></script>
 </body>
