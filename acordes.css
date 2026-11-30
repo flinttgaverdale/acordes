@@ -597,3 +597,36 @@ footer { margin:.8rem 0 0; padding-top:.7rem; border-top:1px solid var(--line); 
   .wheel-sector[aria-pressed="true"] text { fill:HighlightText; }
   .degree.on,.instrument-tabs button.on,.chordmode button.on,.duo-switch button.on { border:2px solid Highlight; }
 }
+
+/* v17 — rueda cromática Cinemático v91, con dos anillos relativos. */
+.wheel-sector[data-key="C"][data-mode="maj"],.wheel-sector[data-key="Am"][data-mode="min"] { --wheel-major:#ffc17a; --wheel-minor:#6a5244; }
+.wheel-sector[data-key="G"][data-mode="maj"],.wheel-sector[data-key="Em"][data-mode="min"] { --wheel-major:#ffab82; --wheel-minor:#6a4b47; }
+.wheel-sector[data-key="D"][data-mode="maj"],.wheel-sector[data-key="Bm"][data-mode="min"] { --wheel-major:#f19aa3; --wheel-minor:#664552; }
+.wheel-sector[data-key="A"][data-mode="maj"],.wheel-sector[data-key="F#m"][data-mode="min"] { --wheel-major:#eb92b7; --wheel-minor:#644259; }
+.wheel-sector[data-key="E"][data-mode="maj"],.wheel-sector[data-key="C#m"][data-mode="min"] { --wheel-major:#dda2d6; --wheel-minor:#5f4863; }
+.wheel-sector[data-key="B"][data-mode="maj"],.wheel-sector[data-key="G#m"][data-mode="min"] { --wheel-major:#bd9df2; --wheel-minor:#54466c; }
+.wheel-sector[data-key="F#"][data-mode="maj"],.wheel-sector[data-key="D#m"][data-mode="min"] { --wheel-major:#acaef8; --wheel-minor:#4f4c6e; }
+.wheel-sector[data-key="Db"][data-mode="maj"],.wheel-sector[data-key="Bbm"][data-mode="min"] { --wheel-major:#94bcea; --wheel-minor:#475069; }
+.wheel-sector[data-key="Ab"][data-mode="maj"],.wheel-sector[data-key="Fm"][data-mode="min"] { --wheel-major:#77cedd; --wheel-minor:#3d5665; }
+.wheel-sector[data-key="Eb"][data-mode="maj"],.wheel-sector[data-key="Cm"][data-mode="min"] { --wheel-major:#6ed9c8; --wheel-minor:#3a5a5e; }
+.wheel-sector[data-key="Bb"][data-mode="maj"],.wheel-sector[data-key="Gm"][data-mode="min"] { --wheel-major:#9de2b1; --wheel-minor:#4a5d57; }
+.wheel-sector[data-key="F"][data-mode="maj"],.wheel-sector[data-key="Dm"][data-mode="min"] { --wheel-major:#d6db9f; --wheel-minor:#5d5a51; }
+#circle { background:radial-gradient(circle,#49344e 0%,#242130 46%,transparent 71%); }
+#circle .wheel-sector[data-mode="maj"] path { fill:var(--wheel-major); stroke:#261e2d; stroke-width:1.5; }
+#circle .wheel-sector[data-mode="maj"] text { fill:#1a1420; font-weight:750; }
+#circle .wheel-sector[data-mode="min"] path { fill:var(--wheel-minor); stroke:var(--wheel-major); stroke-width:1.15; }
+#circle .wheel-sector[data-mode="min"] text { fill:#fff1da; font-weight:650; }
+#circle .wheel-sector[aria-pressed="true"] path { stroke:#fff1da; stroke-width:3.5; }
+#circle .wheel-sector[aria-pressed="true"] text { font-weight:800; text-decoration:underline; }
+#circle .wheel-sector:focus-visible path { stroke:#fff1da; stroke-width:4; stroke-dasharray:3 3; }
+#circle svg > circle { fill:#201b28; stroke:#9886a2; stroke-width:1.5; }
+#circle svg > text { fill:#fff1da; }
+#circle svg > text:last-child { fill:#c5b6c8; }
+@media(hover:hover) { #circle .wheel-sector:hover path { stroke:#fff1da; stroke-width:2.5; } #circle .wheel-sector[aria-pressed="true"]:hover path { stroke-width:3.5; } }
+@media(forced-colors:active) {
+  #circle { background:none; }
+  #circle .wheel-sector[data-mode] path,#circle svg > circle { fill:Canvas; stroke:CanvasText; }
+  #circle .wheel-sector[data-mode] text,#circle svg > text,#circle svg > text:last-child { fill:CanvasText; }
+  #circle .wheel-sector[aria-pressed="true"] path { fill:Highlight; stroke:HighlightText; }
+  #circle .wheel-sector[aria-pressed="true"] text { fill:HighlightText; }
+}
