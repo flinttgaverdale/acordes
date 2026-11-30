@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#171A1C">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#151416">
 <title>Acordes · Afinaciones</title>
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,10 +14,10 @@
 <link rel="stylesheet" href="acordes.css">
 </head>
 <body>
-<header><div><h1>Acordes</h1><p class="sub" id="appSubtitle">Círculo de quintas · Guitarra</p></div><div class="topline">6 CUERDAS</div></header>
+<header><div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 7h7v26H7zM17 7h7v26h-7zM27 7h7v26h-7z" fill="currentColor"/><path d="M3 14h34M3 24h34" stroke="#151416" stroke-width="2.5"/></svg><div><h1>acordes<span class="brand-studio"> studio</span></h1><p class="sub" id="appSubtitle">Círculo de quintas · Guitarra</p></div></div><div class="topline">ESTUDIO ARMÓNICO</div></header>
 <main><div class="instrument-tabs" role="group" aria-label="Instrumento">
-  <button type="button" id="guitarTab" class="on" aria-pressed="true">Guitarra</button>
-  <button type="button" id="pianoTab" aria-pressed="false">Piano</button>
+  <button type="button" id="guitarTab" class="on" aria-pressed="true"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M11 8l5-5 2 2-5 5M9 8c-2-1-3 1-3 3-3 0-5 3-3 5s5 1 6-2c2 0 4-2 2-4"/><circle cx="8" cy="12" r="1"/></svg><span>Guitarra</span></button>
+  <button type="button" id="pianoTab" aria-pressed="false"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2" y="4" width="16" height="12" rx="1"/><path d="M6 4v12m4-12v12m4-12v12M5 4v7h2V4m6 0v7h2V4"/></svg><span>Piano</span></button>
 </div>
 <section class="panel tuning-panel" id="tuningPanel">
 <h2 class="sectionhead"><span class="num" id="tuningIndex">01</span> Afinación</h2>
@@ -50,7 +50,7 @@
 <p class="legend" id="legendPiano" hidden><b>●</b> notas del acorde resaltadas. Cada inversión muestra las notas de grave a aguda; la nota más grave aparece después de /.</p>
 </section>
 </main>
-<footer id="footerText">Posiciones calculadas según la afinación seleccionada</footer>
+<footer><span id="footerText">Posiciones calculadas según la afinación seleccionada</span><span class="release">Diseño v16 · Sistema Cinemático v91</span></footer>
 <script>
 
 
@@ -530,7 +530,7 @@ function boot(){
  showStrings();render();
 }
 boot();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=15",{updateViaCache:"none"}).catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=16",{updateViaCache:"none"}).catch(()=>{}));
 
 
 </script>
