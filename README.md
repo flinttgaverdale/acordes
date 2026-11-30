@@ -1,10 +1,12 @@
 # Acordes
 
-Acordes es una PWA para explorar tonalidades, digitaciones de guitarra e inversiones de piano. Comparte la paleta oscura de Cinemático Studio. Manrope, Inter e IBM Plex Mono se sirven con la app y sus licencias SIL OFL se incluyen en `assets/fonts/`.
+Acordes es una PWA para explorar tonalidades, digitaciones de guitarra e inversiones de piano. El diseño v16 adapta los tokens, superficies cromáticas, tipografía y navegación de Cinemático Studio v91: afinación y acorde en ámbar, tonalidad en violeta, propuestas en verde y conducción de voces en azul. Manrope, Inter e IBM Plex Mono se sirven con la app y sus licencias SIL OFL se incluyen en `assets/fonts/`.
 
-La caché v15 instala los estilos, las fuentes y los instrumentos como un conjunto. Cierra las pestañas antiguas para que se active la actualización. En Android, abre la web en el navegador y usa la opción de instalar la aplicación. [Abrir Acordes](https://flinttgaverdale.github.io/acordes/)
+La caché v16 instala los estilos, las fuentes y los instrumentos como un conjunto. Cierra las pestañas antiguas para que se active la actualización. En Android, abre la web en el navegador y usa la opción de instalar la aplicación. [Abrir Acordes](https://flinttgaverdale.github.io/acordes/)
 
-## Descarga
+## Descarga histórica (v15)
+
+El ZIP corresponde a v15; no incluye todavía los cambios de v16.
 
 [ZIP de Acordes v15](downloads/Acordes-Web-v15.zip) · [Suma SHA-256](downloads/SHA256SUMS-Acordes-v15.txt)
 
@@ -16,4 +18,4 @@ Guitarra y piano conservan sus acordes admitidos. Al pasar de una digitación de
 
 ## Vuelta atrás
 
-`fbfa2dd` conserva la versión anterior. Para restaurar la interfaz en un commit nuevo, usa la caché v16 con el mecanismo de limpieza de v15, limitado a Acordes. La versión anterior limpiaba todas las cachés del origen compartido.
+`dcefb746` conserva el diseño v15. Para restaurarlo en un commit nuevo, incrementa la caché a v17 y conserva el mecanismo de limpieza limitado a Acordes.
