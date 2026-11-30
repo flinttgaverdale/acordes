@@ -24,7 +24,7 @@
 <div class="tuning-right"><select id="preset" aria-label="Afinación"></select><div id="strings" role="group" aria-label="Notas de cuerda grave a aguda"></div></div>
 </section>
 <div class="main-grid">
-<section class="panel"><h2 class="sectionhead"><span class="num" id="keyIndex">02</span> Tonalidad</h2><div id="circle"></div><p class="wheelhint"><b>Exterior</b> mayor &nbsp;·&nbsp; <b>Interior</b> menor</p></section>
+<section class="panel"><h2 class="sectionhead"><span class="num" id="keyIndex">02</span> Tonalidad</h2><div id="circle"></div><p class="wheelhint"><b>Exterior</b> mayor &nbsp;·&nbsp; <b>Interior</b> menor relativo · mismo color</p></section>
 <section class="panel">
 <h2 class="sectionhead"><span class="num" id="chordIndex">03</span> Acorde</h2>
 <div class="currentkey" id="keyName">Do mayor</div><p class="keyhint" id="keyHint">Elige uno de los acordes de la tonalidad.</p>
@@ -50,7 +50,7 @@
 <p class="legend" id="legendPiano" hidden><b>●</b> notas del acorde resaltadas. Cada inversión muestra las notas de grave a aguda; la nota más grave aparece después de /.</p>
 </section>
 </main>
-<footer><span id="footerText">Posiciones calculadas según la afinación seleccionada</span><span class="release">Diseño v16 · Sistema Cinemático v91</span></footer>
+<footer><span id="footerText">Posiciones calculadas según la afinación seleccionada</span><span class="release">Diseño v17 · Sistema Cinemático v91</span></footer>
 <script>
 
 
@@ -530,7 +530,7 @@ function boot(){
  showStrings();render();
 }
 boot();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=16",{updateViaCache:"none"}).catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=17",{updateViaCache:"none"}).catch(()=>{}));
 
 
 </script>

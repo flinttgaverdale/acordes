@@ -1,12 +1,12 @@
 # Acordes
 
-Acordes es una PWA para explorar tonalidades, digitaciones de guitarra e inversiones de piano. El diseño v16 adapta los tokens, superficies cromáticas, tipografía y navegación de Cinemático Studio v91: afinación y acorde en ámbar, tonalidad en violeta, propuestas en verde y conducción de voces en azul. Manrope, Inter e IBM Plex Mono se sirven con la app y sus licencias SIL OFL se incluyen en `assets/fonts/`.
+Acordes es una PWA para explorar tonalidades, digitaciones de guitarra e inversiones de piano. El diseño v17 adapta los tokens, superficies cromáticas, tipografía y navegación de Cinemático Studio v91: afinación y acorde en ámbar, rueda de tonalidades con los doce colores de Cinemático y anillo menor relativo, propuestas en verde y conducción de voces en azul. Manrope, Inter e IBM Plex Mono se sirven con la app y sus licencias SIL OFL se incluyen en `assets/fonts/`.
 
-La caché v16 instala los estilos, las fuentes y los instrumentos como un conjunto. Cierra las pestañas antiguas para que se active la actualización. En Android, abre la web en el navegador y usa la opción de instalar la aplicación. [Abrir Acordes](https://flinttgaverdale.github.io/acordes/)
+La caché v17 instala los estilos, las fuentes y los instrumentos como un conjunto. Cierra las pestañas antiguas para que se active la actualización. En Android, abre la web en el navegador y usa la opción de instalar la aplicación. [Abrir Acordes](https://flinttgaverdale.github.io/acordes/)
 
 ## Descarga histórica (v15)
 
-El ZIP corresponde a v15; no incluye todavía los cambios de v16.
+El ZIP corresponde a v15; no incluye todavía los cambios de v17.
 
 [ZIP de Acordes v15](downloads/Acordes-Web-v15.zip) · [Suma SHA-256](downloads/SHA256SUMS-Acordes-v15.txt)
 
@@ -18,4 +18,4 @@ Guitarra y piano conservan sus acordes admitidos. Al pasar de una digitación de
 
 ## Vuelta atrás
 
-`dcefb746` conserva el diseño v15. Para restaurarlo en un commit nuevo, incrementa la caché a v17 y conserva el mecanismo de limpieza limitado a Acordes.
+`dcefb746` conserva el diseño v15. Para restaurarlo en un commit nuevo, incrementa la caché a v18 y conserva el mecanismo de limpieza limitado a Acordes.
