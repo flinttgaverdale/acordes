@@ -630,3 +630,26 @@ footer { margin:.8rem 0 0; padding-top:.7rem; border-top:1px solid var(--line); 
   #circle .wheel-sector[aria-pressed="true"] path { fill:Highlight; stroke:HighlightText; }
   #circle .wheel-sector[aria-pressed="true"] text { fill:HighlightText; }
 }
+
+.duo-alternatives { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.duo-result { color:var(--txt); font-size:.75rem; margin:.35rem .25rem 0; }
+.duo-result strong { color:var(--proposal); }
+.arrange-field { display:grid; gap:.3rem; min-width:0; color:var(--txt); font-size:.75rem; }
+.arrange-field select,.arrange-field input { width:100%; min-width:0; max-width:100%; }
+.arrange-field input,.motion-controls button,#updateApp {
+  font:inherit; color:var(--txt); border:1px solid var(--line2); border-radius:.4rem;
+  background:var(--surface2); padding:.48rem .6rem;
+}
+.arrange-field :focus-visible,.motion-controls button:focus-visible,#updateApp:focus-visible {
+  outline:2px solid var(--analysis); outline-offset:2px;
+}
+.duo-main > .arrange-field { margin-top:.65rem; }
+.motion-controls { display:grid; gap:.65rem; margin-bottom:.75rem; }
+.motion-controls button { cursor:pointer; align-self:end; }
+#motionRouteField { margin-bottom:.75rem; }
+#motionSteps { display:grid; gap:.6rem; }
+#motionSteps .motion-line { margin:.6rem 0 0; }
+#updateApp { cursor:pointer; margin-top:.8rem; }
+.duo-main .diag-barre,.motion-phase .duo-grid > .shape:first-child .diag-barre { stroke:var(--accent); }
+@media(min-width:640px) { .motion-controls { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(min-width:1050px) { .duo-alternatives { grid-template-columns:repeat(4,minmax(0,1fr)); } }

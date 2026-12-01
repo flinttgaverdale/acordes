@@ -1,7 +1,7 @@
 {
   "name": "Acordes · Guitarra y Piano",
   "short_name": "Acordes",
-  "description": "Círculo de quintas, guitarra con cuatro afinaciones y piano con acordes e inversiones completas.",
+  "description": "Círculo de quintas, guitarra con cinco afinaciones y piano con acordes e inversiones completas.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,8 +1,25 @@
 // Acordes. El shell activo conserva una versión completa de la app.
-const CACHE = "acordes-circulo-v17";
+const CACHE = "acordes-circulo-v18";
 const ASSETS = [
-  "./", "./index.html", "./acordes.css", "./piano.js?v=7", "./guitar-duo.js?v=7",
-  "./guitar-motion.js?v=2", "./manifest.json", "./icon-192.png", "./icon-512.png",
+  "./",
+  "./index.html",
+  "./acordes.css",
+  "./app.mjs",
+  "./piano.mjs",
+  "./guitar-duo.mjs",
+  "./guitar-motion.mjs",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./engine/complement.mjs",
+  "./engine/diagram.mjs",
+  "./engine/generation.mjs",
+  "./engine/grip.mjs",
+  "./engine/library.mjs",
+  "./engine/sonority.mjs",
+  "./engine/theory.mjs",
+  "./engine/tunings.mjs",
+  "./engine/voice-leading.mjs",
   "./assets/fonts/manrope-latin-wght-normal.woff2",
   "./assets/fonts/manrope-latin-ext-wght-normal.woff2",
   "./assets/fonts/manrope-OFL.txt",
@@ -35,4 +52,8 @@ self.addEventListener("fetch", event => {
   if (!SHELL.has(url.href)) return;
   event.respondWith(caches.open(CACHE).then(cache => cache.match(url.href))
     .then(hit => hit || fetch(request)));
+});
+
+self.addEventListener("message", event => {
+  if (event.data === "activate-update") event.waitUntil(self.skipWaiting());
 });

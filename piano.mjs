@@ -1,11 +1,6 @@
-/* Piano · Solo acordes básicos e inversiones completas.
-   Se han eliminado las tensiones 9, 11, 13 y todos los voicings
-   parciales/alterados, manteniendo la guitarra sin cambios. */
-"use strict";
-let instrument="guitar";
-let savedPianoSelection=null;
-const GUITAR_QUALITIES=["maj","min","7","maj7","m7","dim","sus2","sus4","m7b5"];
-const PIANO_CHOICES=[
+import { LETTERS, mod12, namedMidi, NATURAL, pcOf, QUALITIES, spell } from "./engine/theory.mjs";
+
+export const PIANO_CHOICES=[
   ["maj","Mayor"],["min","Menor"],["7","7"],
   ["maj7","Maj7"],["sus2","sus2"],["sus4","sus4"]
 ];
@@ -27,7 +22,7 @@ function pianoDegree(interval,qual){
 function pianoNoteSpelling(root,interval,qual){
   const rootLetter=LETTERS.indexOf(root[0]);
   const letter=LETTERS[(rootLetter+pianoDegree(interval,qual))%7];
-  const target=mod12(PC[root]+interval),natural=NATURAL[letter];
+  const target=mod12(pcOf(root)+interval),natural=NATURAL[letter];
   const d=mod12(target-natural);
   const accidental={0:"",1:"#",2:"##",10:"bb",11:"b"}[d];
   return letter+(accidental===undefined?"":accidental);
@@ -35,15 +30,15 @@ function pianoNoteSpelling(root,interval,qual){
 function pianoChordNames(chord){
   const map=new Map();
   pianoIntervals(chord.qual).forEach(int=>
-    map.set(mod12(PC[chord.root]+int),pianoNoteSpelling(chord.root,int,chord.qual))
+    map.set(mod12(pcOf(chord.root)+int),pianoNoteSpelling(chord.root,int,chord.qual))
   );
   return map;
 }
 function pianoName(midi,names){
-  return (names.get(mod12(midi))||spell(mod12(midi),false))+(Math.floor(midi/12)-1);
+  return namedMidi(midi,names.get(mod12(midi))||spell(midi));
 }
 function pianoVoicings(chord){
-  const rootPc=PC[chord.root];
+  const rootPc=pcOf(chord.root);
   const pitchClasses=[...new Set(pianoIntervals(chord.qual).map(mod12))].sort((a,b)=>a-b);
   return pitchClasses.map((_,i)=>{
     const rotated=pitchClasses.slice(i).concat(pitchClasses.slice(0,i).map(n=>n+12));
@@ -84,8 +79,8 @@ function pianoSvg(voice,names){
   });
   return svg+'</svg>';
 }
-function renderPiano(){
-  const c=currentChord(),names=pianoChordNames(c);
+export function renderPiano(c){
+  const names=pianoChordNames(c);
   const voices=pianoVoicings(c);
   document.getElementById("resultKind").textContent="Inversiones de ";
   document.getElementById("chosenChord").textContent=c.name;
@@ -104,70 +99,3 @@ function renderPiano(){
       '<div class="piano-hand">Notas: '+pitches+'</div></article>';
   }).join("");
 }
-function fillPianoQualities(){
-  const select=document.getElementById("quality");
-  const prev=select.value;
-  select.innerHTML="";
-  if(instrument==="piano"){
-    for(const [key,label] of PIANO_CHOICES){
-      const o=document.createElement("option");
-      o.value=key;o.textContent=label;select.appendChild(o);
-    }
-  }else{
-    for(const key of GUITAR_QUALITIES){
-      const o=document.createElement("option");
-      o.value=key;o.textContent=QUALITIES[key].name;
-      select.appendChild(o);
-    }
-  }
-  const allowed=[...select.options].map(o=>o.value);
-  select.value=allowed.includes(prev)?prev:"maj";
-}
-const guitarResults=drawResults;
-drawResults=function(){
-  if(instrument==="piano")renderPiano();
-  else guitarResults();
-};
-const guitarChords=drawChords;
-drawChords=function(){
-  guitarChords();
-  document.getElementById("extraToggle").textContent=custom?
-    "Volver a los acordes de la tonalidad":"Elegir otro acorde";
-};
-function switchInstrument(next){
-  if(next===instrument)return;
-  const quality=document.getElementById("quality");
-  if(instrument==="piano"&&custom)savedPianoSelection={root:document.getElementById("root").value,qual:quality.value};
-  instrument=next;
-  document.body.classList.toggle("is-piano",instrument==="piano");
-  const piano=instrument==="piano";
-  document.getElementById("guitarTab").classList.toggle("on",!piano);
-  document.getElementById("pianoTab").classList.toggle("on",piano);
-  document.getElementById("guitarTab").setAttribute("aria-pressed",String(!piano));
-  document.getElementById("pianoTab").setAttribute("aria-pressed",String(piano));
-  document.getElementById("tuningPanel").hidden=piano;
-  document.getElementById("legendGuitar").hidden=piano;
-  document.getElementById("legendPiano").hidden=!piano;
-  document.getElementById("appSubtitle").textContent="Círculo de quintas · "+(piano?"Piano":"Guitarra");
-  document.getElementById("footerText").textContent=piano?
-    "Acordes básicos e inversiones completas, con todas sus notas":
-    "Posiciones calculadas según la afinación seleccionada";
-  document.getElementById("tuningIndex").textContent="01";
-  document.getElementById("keyIndex").textContent=piano?"01":"02";
-  document.getElementById("chordIndex").textContent=piano?"02":"03";
-  document.getElementById("resultIndex").textContent=piano?"03":"04";
-  fillPianoQualities();
-  if(!piano&&custom&&!GUITAR_QUALITIES.includes(quality.value)){
-    quality.value="maj";custom=false;
-  }
-  if(piano&&savedPianoSelection){
-    document.getElementById("root").value=savedPianoSelection.root;
-    quality.value=[...quality.options].some(o=>o.value===savedPianoSelection.qual)?
-      savedPianoSelection.qual:"maj";
-    custom=true;
-  }
-  document.getElementById("resultKind").textContent=piano?"Inversiones de ":"Posiciones de ";
-  render();
-}
-document.getElementById("guitarTab").addEventListener("click",()=>switchInstrument("guitar"));
-document.getElementById("pianoTab").addEventListener("click",()=>switchInstrument("piano"));

@@ -62,7 +62,7 @@ async function smoke(browser, width, height) {
     await page.locator('#duoView').click();
     assert.ok(await page.locator('#duoPairs .duo-main').isVisible());
     await page.locator('#motionPanel > summary').click();
-    await page.waitForFunction(() => document.querySelector('#motionBody').textContent.trim().length > 0);
+    await page.waitForFunction(() => document.querySelectorAll('#motionSteps .motion-phase').length === 2);
     await validateLayout(page, 'Dúo y conducción de voces');
     if (shots) {
       await page.evaluate(() => document.fonts.ready);
@@ -109,7 +109,7 @@ async function smoke(browser, width, height) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.ACORDES_CHROMIUM });
   try {
     for (const [width, height] of [[320, 740], [390, 844], [834, 1112], [1440, 1000]]) {
       await smoke(browser, width, height);
