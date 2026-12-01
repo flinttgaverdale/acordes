@@ -6,8 +6,9 @@ import { parseChord, chordMidiLabel, identify, identifyVoicing, chordPcs, QUALIT
 import { diversePrincipals, principalVoicings, searchFingerings } from "../engine/generation.mjs";
 import { libraryRecords, hasCompleteChord, makeVoicing, mergeVoicings } from "../engine/library.mjs";
 import { analyzePair, leadVoicings, pairVoicings } from "../engine/complement.mjs";
+import { differentVoicing } from "../engine/sonority.mjs";
 import { bestPaths, progressionOptions, transition } from "../engine/voice-leading.mjs";
-import { svgDiagram } from "../engine/diagram.mjs";
+import { diagramLayout, svgDiagram } from "../engine/diagram.mjs";
 
 const PROGRESSIONS = ["G D Em C","D A Bm G","C G Am F","Am F C G","Em C G D"];
 const c = parseChord;
@@ -84,7 +85,12 @@ test("principal en las doce fundamentales de cada afinación", () => {
 });
 
 test("cejillas, abiertos altos, parciales y diagramas", () => {
-  assert.deepEqual(describeGrip([1,3,3,2,1,1]).barres,[{fret:1,first:0,last:5},{fret:3,first:1,last:2}]);
+  const f=describeGrip([1,3,3,2,1,1]);
+  assert.deepEqual(f.barres,[{fret:1,first:0,last:5}]);
+  assert.equal(f.fingers,4);
+  assert.equal(f.minimumFingers,3);
+  assert.ok(describeGrip([12,0,14,0,0,-1]).reachMm < describeGrip([1,0,3,0,0,-1]).reachMm);
+  assert.ok(describeGrip([1,0,5,0,-1,-1]).review.includes("estiramiento"));
   assert.deepEqual(describeGrip([3,3,0,3,-1,3]).barres,[{fret:3,first:0,last:1}]);
   assert.equal(describeGrip([1,5,4,2,0,0]).playable,false);
   const allowed=chordPcs(7,"maj");
@@ -146,6 +152,7 @@ test("pares validados en doce fundamentales, modos mayor y menor y cinco afinaci
       assert.equal(new Set(pairs.map(p=>p.lead.id)).size,pairs.length);
       assert.ok(pairs.every(p=>p.analysis.compatible && p.analysis.result.exact && hasCompleteChord(p.base,chord)));
       assert.ok(pairs.some(p=>p.analysis.added.length>0));
+      assert.ok(pairs.every((p,i)=>pairs.slice(0,i).every(other=>differentVoicing(other.lead,p.lead))));
       stats[tuning].colors++;
     }
   }
@@ -170,4 +177,74 @@ test("trayectorias completas y costo global frente a elecciones aisladas", {time
   }
   assert.deepEqual(bestPaths([[],[]]),[]);
   console.log("Cobertura "+JSON.stringify(stats));
+});
+
+test("consulta cromática de todos los tipos admitidos y exactitud de puntos", {timeout:120_000}, () => {
+  let total=0, withPositions=0, fallback=0, fewerThanThree=0;
+  for (const tuning of Object.keys(tunings)) for (const root of NAMES) for (const formula of Object.values(QUALITIES)) {
+    const chord=c(root+formula.suffix);
+    const positions=diversePrincipals(principalVoicings(tuning,chord));
+    total++;
+    if (positions.length) withPositions++;
+    if (positions.length<3) fewerThanThree++;
+    for (const [index,v] of positions.entries()) {
+      if (!v.harmony.complete) fallback++;
+      assert.ok(v.grip.playable && v.harmony.exact && v.grip.fingers<=4,v.name);
+      assert.ok(v.harmony.complete ? hasCompleteChord(v,chord) : v.harmony.omitted.join()=== "7");
+      assert.ok(positions.slice(0,index).every(other=>differentVoicing(v,other)));
+      assert.deepEqual(v.midiByString,tunings[tuning].map((n,i)=>v.frets[i]>=0?n+v.frets[i]:null));
+      const layout=diagramLayout(v.frets);
+      assert.ok(layout.rows>=3 && layout.rows<=5);
+      assert.ok(layout.points.every(({fret,string,row})=>v.frets[6-string]===fret &&
+        (row===null ? fret<=0 : fret===row+layout.start && row>=0 && row<layout.rows)));
+    }
+  }
+  assert.equal(total,Object.keys(tunings).length*NAMES.length*Object.keys(QUALITIES).length);
+  assert.ok(withPositions>total*.9);
+  console.log("Consulta cromática "+JSON.stringify({total,withPositions,fallback,fewerThanThree}));
+});
+
+test("bordón explícito, seis cuerdas, unísonos y suspensiones verificadas", () => {
+  const slash=c("C/D");
+  const p=principalVoicings("standard",slash)[0];
+  assert.ok(hasCompleteChord(p,slash));
+  assert.equal(p.name,"C/D");
+  assert.notEqual(identify([50,55],slash).name,"G · octavas");
+  assert.equal(identify([55,67],c("G")).name,"G · octavas");
+  assert.equal(identify([55,55],c("G")).name,"G · unísono");
+  assert.equal(identify([50,57,62,64],c("D")).name,"Dsus2");
+  assert.equal(identify([50,54,57,64],c("D")).name,"Dadd9");
+  assert.ok(pairVoicings("openD",c("D")).some(p=>p.lead.midi.length===6));
+  const minor=pairVoicings("cgdggd",c("F#m"));
+  assert.ok(minor.every(p=>p.analysis.compatible && !p.lead.openStrings.includes(3) && !p.lead.openStrings.includes(2)));
+  const anchored=pairVoicings("cgdggd",c("C"));
+  assert.ok(anchored.some(p=>p.lead.frets[3]===0 && p.lead.frets[4]===0));
+  const high=makeVoicing("cgdggd",c("C"),[0,-1,14,0,-1,10],"complementaria");
+  const svg=svgDiagram(high,TUNINGS.cgdggd.notes);
+  assert.match(svg,/data-start="10"/);
+  assert.match(svg,/data-string="6" data-fret="0"[^]*?<circle[^]*?cy="24"/);
+  assert.match(svg,/data-string="4" data-fret="14"/);
+  assert.match(svg,/data-string="1" data-fret="10"/);
+  assert.equal(high.notesByString[0],"C2");
+});
+
+test("complementariedad sobre todas las fórmulas admitidas en cinco afinaciones", {timeout:120_000}, () => {
+  let total=0, shown=0;
+  for (const tuning of Object.keys(tunings)) for (const formula of Object.values(QUALITIES)) {
+    const chord=c("C"+formula.suffix);
+    const pairs=pairVoicings(tuning,chord);
+    total++;
+    if (pairs.length) shown++;
+    assert.ok(pairs.length<=4);
+    for (const pair of pairs) {
+      assert.ok(pair.analysis.compatible && pair.analysis.result.exact && pair.lead.grip.playable);
+      assert.ok(pair.lead.midi.length>=2 && pair.lead.midi.length<=6);
+      assert.deepEqual(pair.lead.midiByString,tunings[tuning].map((n,i)=>pair.lead.frets[i]>=0?n+pair.lead.frets[i]:null));
+      assert.equal(pair.analysis.bassMidi,Math.min(...pair.base.midi,...pair.lead.midi));
+      assert.equal(pair.analysis.topMidi,Math.max(...pair.base.midi,...pair.lead.midi));
+      assert.equal(pair.analysis.result.name,identify(pair.base.midi.concat(pair.lead.midi),chord).name);
+    }
+  }
+  assert.ok(shown>total*.9);
+  console.log("Complementos por fórmula "+JSON.stringify({total,shown}));
 });

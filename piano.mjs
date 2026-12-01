@@ -64,18 +64,18 @@ function pianoSvg(voice,names){
   let svg='<svg class="piano-svg" viewBox="0 0 '+(whites.length*w)+' '+h+'" role="img" aria-label="Teclado con notas '+notes.map(n=>pianoName(n,names)).join(", ")+'">';
   whites.forEach(n=>{
     const kind=selected.get(n),x=xWhite.get(n);
-    const fill=kind==="left"?"#79aac5":kind==="right"?"#dfba7b":"#edece7";
-    svg+='<rect x="'+(x+.5)+'" y="1" width="'+(w-1)+'" height="108" rx="2.5" fill="'+fill+'" stroke="#313b3d" stroke-width="1.3"/>';
-    if(kind)svg+='<text x="'+(x+w/2)+'" y="99" fill="#1c2326" font-size="9" text-anchor="middle" font-weight="700">'+names.get(mod12(n))+'</text>';
+    const style=kind==="left"?" piano-left":kind==="right"?" piano-selected":"";
+    svg+='<rect class="piano-white'+style+'" x="'+(x+.5)+'" y="1" width="'+(w-1)+'" height="108" rx="2.5" stroke-width="1.3"/>';
+    if(kind)svg+='<text x="'+(x+w/2)+'" y="99" class="piano-note" font-size="9" text-anchor="middle" font-weight="700">'+names.get(mod12(n))+'</text>';
   });
   all.filter(n=>blackPcs.includes(mod12(n))).forEach(n=>{
     const prev=n-1,pos=xWhite.get(prev);
     if(pos===undefined)return;
     const x=pos+w-blackW/2;
     const kind=selected.get(n);
-    const fill=kind==="left"?"#518aa9":kind==="right"?"#c69b55":"#182125";
-    svg+='<rect x="'+x+'" y="1" width="'+blackW+'" height="'+blackH+'" rx="2.6" fill="'+fill+'" stroke="#121819" stroke-width="1.5"/>';
-    if(kind)svg+='<circle cx="'+(x+blackW/2)+'" cy="56" r="3.5" fill="#f3ede0"/>';
+    const style=kind==="left"?" piano-left":kind==="right"?" piano-selected":"";
+    svg+='<rect class="piano-black'+style+'" x="'+x+'" y="1" width="'+blackW+'" height="'+blackH+'" rx="2.6" stroke-width="1.5"/>';
+    if(kind)svg+='<circle cx="'+(x+blackW/2)+'" cy="56" r="3.5" class="piano-dot"/>';
   });
   return svg+'</svg>';
 }
@@ -93,7 +93,7 @@ export function renderPiano(c){
     const symbol=c.name+(i===0?"":"/"+bass);
     const pitches=v.right.map(n=>pianoName(n,names)).join(" · ");
     return '<article class="shape piano-card"><div class="head">'+
-      '<span class="cname">'+(i+1)+'. '+symbol+'</span>'+
+      '<span class="cname">'+symbol+'</span>'+
       '<span class="pos">'+v.title+'</span></div>'+
       '<div class="piano-keyboard">'+pianoSvg(v,names)+'</div>'+
       '<div class="piano-hand">Notas: '+pitches+'</div></article>';

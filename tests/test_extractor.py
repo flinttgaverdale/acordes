@@ -76,6 +76,8 @@ class GeometryTest(unittest.TestCase):
         self.assertEqual(valid["midi_by_string"],[43,50,55,59,62,67])
         self.assertEqual(valid["sound_name"],"G")
         self.assertEqual(valid["validation"],"algorithmic")
+        self.assertIsNone(valid["role"])
+        self.assertEqual(valid["type"],"Standard Shapes")
         bad = finalize(base,{**ocr,"m":"9"})
         self.assertIn("ambiguous_initial_fret",bad["issues"])
         mismatch = finalize(base,{**ocr,"n":"7","m":"9"})

@@ -1,10 +1,11 @@
 // Acordes. El shell activo conserva una versión completa de la app.
-const CACHE = "acordes-circulo-v18";
+const CACHE = "acordes-circulo-v20";
 const ASSETS = [
   "./",
   "./index.html",
   "./acordes.css",
   "./app.mjs",
+  "./favorites.mjs",
   "./piano.mjs",
   "./guitar-duo.mjs",
   "./guitar-motion.mjs",

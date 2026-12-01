@@ -119,7 +119,7 @@ function inversion(root, bass, quality, key) {
 const definitions = Object.entries(QUALITIES).map(([key,q]) => [
   key,q,q.int.map(mod12),q.int.concat(q.optional).map(mod12),
 ]);
-const independentQualities = new Set(["maj","min","7","maj7","m7","m7b5","dim","aug","sus2","sus4"]);
+const independentQualities = new Set(["5","maj","min","7","maj7","m7","m7b5","dim","aug","sus2","sus4"]);
 const voicingNames = new Map();
 for (const [key,q] of definitions.filter(([key]) => independentQualities.has(key))) {
   for (let root=0; root<12; root++) {
@@ -131,8 +131,14 @@ for (const [key,q] of definitions.filter(([key]) => independentQualities.has(key
 
 export function identify(midi, chord) {
   const {root, pc, qual} = chord;
-  const intervals = relative(midi,pc);
   const bass = Math.min(...midi);
+  const formula = QUALITIES[qual];
+  const pedal = chord.bass ? pcOf(chord.bass) : null;
+  const bassIsExternal = pedal !== null && !formula.int.concat(formula.optional).map(n=>mod12(n+pc)).includes(pedal);
+  const pedalNotes = bassIsExternal && mod12(bass) === pedal && midi.filter(n=>mod12(n)===pedal).length===1;
+  const harmonyNotes = pedalNotes ? midi.filter(n=>n!==bass) : midi;
+  const intervals = relative(harmonyNotes,pc);
+  const bassSuffix = (q,key) => pedalNotes ? "/"+chord.bass : inversion(root,bass,q,key);
   const preferred = definitions.find(([key]) => key === qual);
   const ordered = [preferred,...definitions.filter(entry=>entry!==preferred)];
   for (const [key,q,required,allowed] of ordered) {
@@ -140,18 +146,19 @@ export function identify(midi, chord) {
       const explicit = q.optional.filter(n => intervals.includes(mod12(n)));
       const extensions = q.int.concat(explicit).filter(n => n >= 14);
       const extras = explicit.includes(17) ? "(add11)" : "";
-      return { name:root+q.suffix+extras+inversion(root,bass,q,key), quality:key, extensions, exact:true };
+      return { name:root+q.suffix+extras+bassSuffix(q,key), quality:key, extensions, exact:true, complete:true, omitted:[] };
     }
   }
   const q = QUALITIES[qual];
   const omissions = q.int.filter(n => !intervals.includes(mod12(n)));
   const fifthOnly = omissions.length === 1 && omissions[0] === 7;
   if (fifthOnly && q.int.some(n => n >= 14) && intervals.every(n => q.int.map(mod12).includes(n))) {
-    return { name:root+q.suffix+"(sin 5ª)"+inversion(root,bass,q,qual), quality:qual,
-      extensions:q.int.filter(n => n >= 14), exact:true };
+    return { name:root+q.suffix+"(sin 5ª)"+bassSuffix(q,qual), quality:qual,
+      extensions:q.int.filter(n => n >= 14), exact:true, complete:false, omitted:[7] };
   }
-  const notes = intervals.map(n => degreeNote(root,chromaticDegrees[n],qual));
-  return { name:notes.join(" · ")+" · parcial", quality:null,
+  const notes = relative(midi,pc).map(n => degreeNote(root,chromaticDegrees[n],qual));
+  const qualifier = notes.length === 1 ? (new Set(midi).size > 1 ? "octavas" : "unísono") : "parcial";
+  return { name:notes.join(" · ")+" · "+qualifier, quality:null, complete:false, omitted:omissions,
     extensions:intervals.filter(n => [2,5,6,9].includes(n) && !q.int.map(mod12).includes(n))
       .map(n => ({2:14,5:17,6:18,9:21}[n])), exact:false };
 }
@@ -167,5 +174,5 @@ export function identifyVoicing(midi,chord) {
   const selected = options[0];
   const root = spell(selected.root,chord.root.includes("b"));
   return { name:root+selected.q.suffix+inversion(root,bass,selected.q,selected.key), quality:selected.key,
-    extensions:[], root, pc:selected.root, exact:true };
+    extensions:[], root, pc:selected.root, exact:true, complete:true, omitted:[] };
 }

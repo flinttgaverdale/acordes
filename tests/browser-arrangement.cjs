@@ -9,7 +9,12 @@ const { chromium } = require('playwright');
 
 const repo = path.resolve(__dirname, '..');
 const base = process.env.ACORDES_TEST_URL || 'http://127.0.0.1:3000/acordes/';
-const old = process.env.ACORDES_V17_DIR;
+const versions = {
+  17:process.env.ACORDES_V17_DIR,
+  18:process.env.ACORDES_V18_DIR,
+  19:process.env.ACORDES_V19_DIR,
+  20:repo,
+};
 const shots = process.env.ACORDES_SCREENSHOTS;
 const axe = process.env.ACORDES_AXE_SCRIPT;
 const types = { '.html':'text/html', '.css':'text/css', '.mjs':'text/javascript', '.js':'text/javascript',
@@ -36,13 +41,20 @@ async function arrange() {
       JSON.stringify(installabilityErrors));
 
     const preset=page.locator('#preset');
+    assert.equal(await page.locator('#soloView').getAttribute('aria-pressed'),'true');
+    assert.ok(await page.locator('#shapes .diag').count()>=3);
     assert.equal(await preset.locator('option').count(),5);
     await preset.selectOption('openG');
     assert.equal((await page.locator('#strings').innerText()).replace(/\s/g,''),'DGDGBD');
     await preset.selectOption('standard');
+    const keyPanel=page.locator('#keyPanel');
+    await keyPanel.locator('summary').click();
     await page.locator('#circle [data-key="G"][data-mode="maj"]').click();
-    assert.match(await page.locator('#duoPairs').innerText(),/3 · 2 · 0 · 4 · × · ×/);
-    assert.match(await page.locator('#duoPairs').innerText(),/G2 · B2 · D3 · B3/);
+    await page.locator('#duoView').click();
+    const reference=page.locator('[data-voicing="standard:3-2-0-4-x-x"]');
+    assert.match(await reference.innerText(),/3–2–0–4–×–×/);
+    await reference.locator('summary').click();
+    assert.match(await reference.innerText(),/G2 · B2 · D3 · B3/);
     const principal=page.locator('#principalShape');
     await principal.selectOption({index:1});
     assert.ok(await principal.evaluate(el=>document.activeElement===el));
@@ -59,17 +71,45 @@ async function arrange() {
     await preset.selectOption('cgdggd');
     assert.deepEqual(await page.locator('#strings .stringnote').evaluateAll(nodes=>nodes.map(el=>el.title)),
       ['C2','G2','D3','G3','G3','D4']);
-    if (!(await page.locator('#motionPanel').getAttribute('open')) && !(await page.locator('#motionPanel').evaluate(el=>el.open))) {
-      await page.locator('#motionPanel > summary').click();
+    assert.equal(await page.locator('#motionPanel').isVisible(),false);
+    await page.locator('#circle [data-key="C"][data-mode="maj"]').click();
+    await keyPanel.locator('summary').click();
+    assert.equal(await page.locator('#motionPanel').getAttribute('open'),null);
+    assert.match(await page.locator('#motionLabel').innerText(),/G → C/);
+    assert.equal(await page.locator('#motionPanel input').count(),0);
+    const diagrams = await page.locator('#duoPairs svg.diag').evaluateAll(nodes=>nodes.map(svg=>({
+      start:Number(svg.dataset.start), frets:[...svg.querySelectorAll('g[data-string]')].map(g=>g.dataset.fret),
+      visible:svg.getBoundingClientRect().width,
+      marks:[...svg.querySelectorAll('g[data-string]')].map(g=>({
+        x:g.querySelector('text').getAttribute('x'),
+        y:g.querySelector('circle')?.getAttribute('cy'),
+        circleX:g.querySelector('circle')?.getAttribute('cx'),
+      })),
+      barres:[...svg.querySelectorAll('.diag-barre')].map(bar=>({
+        fret:Number(bar.dataset.fret), first:Number(bar.dataset.first), last:Number(bar.dataset.last),
+        y:Number(bar.getAttribute('y1')),
+      })),
+    })));
+    assert.ok(diagrams.length>=4 && diagrams.every(d=>d.frets.length===6 && d.visible>=90));
+    assert.ok(diagrams.some(d=>d.start>1 && d.frets.includes('0')));
+    for (const diagram of diagrams) {
+      diagram.frets.forEach((fret,i)=>{
+        const mark=diagram.marks[i];
+        assert.equal(Number(mark.x),30+22*i);
+        if (fret==='x') {
+          assert.equal(mark.y,undefined);
+          return;
+        }
+        assert.equal(mark.circleX,mark.x);
+        assert.equal(Number(mark.y),fret==='0'?24:48+24*(Number(fret)-diagram.start));
+      });
+      for (const bar of diagram.barres) {
+        assert.ok(bar.first>bar.last);
+        assert.equal(bar.y,48+24*(bar.fret-diagram.start));
+        assert.equal(Number(diagram.frets[6-bar.first]),bar.fret);
+        assert.equal(Number(diagram.frets[6-bar.last]),bar.fret);
+      }
     }
-    await page.locator('#motionPreset').selectOption('G D Em C');
-    assert.equal(await page.locator('#motionSteps .motion-phase').count(),4);
-    assert.equal(await page.locator('#motionRoute option').count(),3);
-    const original = await page.locator('#motionSteps').innerText();
-    await page.locator('#motionRoute').selectOption({index:1});
-    assert.notEqual(await page.locator('#motionSteps').innerText(),original);
-    await page.locator('#motionStyle').selectOption('bordones');
-    assert.equal(await page.locator('#motionSteps .motion-phase').count(),4);
     if (axe) {
       await page.addScriptTag({path:axe});
       const violations=await page.evaluate(async () => (await axe.run({
@@ -78,17 +118,43 @@ async function arrange() {
       assert.deepEqual(violations,[]);
     }
     if (shots) await page.screenshot({path:shots+'/acordes-390-cgdggd.png',fullPage:true});
-    await page.locator('#motionChords').fill('G error');
-    await page.locator('#motionForm button').click();
-    assert.match(await page.locator('#motionStatus').innerText(),/dos y ocho/);
+    const favorite=page.locator('#favoriteToggle');
+    await favorite.click();
+    assert.equal(await favorite.getAttribute('aria-pressed'),'true');
+    const panel=page.locator('#favoritesPanel');
+    await panel.locator('summary').click();
+    assert.equal(await panel.locator('li').count(),1);
+    const exported=page.waitForEvent('download');
+    await page.locator('#exportFavorites').click();
+    const file=await exported;
+    assert.equal(file.suggestedFilename(),'acordes-favoritos.json');
+    const copy=JSON.parse(await fs.readFile(await file.path(),'utf8'));
+    assert.deepEqual(copy,{version:1,favorites:[{tuning:'cgdggd',root:'C',quality:'maj'}]});
+    const upload=page.locator('#favoritesFile');
+    const input=contents=>({name:'favoritos.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(contents))});
+    await upload.setInputFiles(input({version:1,favorites:[...copy.favorites,{tuning:'openG',root:'D',quality:'m7'}]}));
+    await page.waitForFunction(()=>document.querySelector('#favoriteCount').textContent==='2');
+    await upload.setInputFiles(input({version:1,favorites:[{tuning:'__proto__',root:'D',quality:'m7'}]}));
+    await page.waitForFunction(()=>document.querySelector('#favoritesStatus').textContent.includes('Elige'));
+    assert.equal(await panel.locator('li').count(),2);
+    await panel.getByRole('button',{name:'Dm7 Open G'}).click();
+    assert.equal(await preset.inputValue(),'openG');
+    assert.equal(await page.locator('#chosenChord').innerText(),'Dm7');
+    assert.equal(await favorite.getAttribute('aria-pressed'),'true');
+    await favorite.click();
+    assert.equal(await panel.locator('li').count(),1);
+    await preset.selectOption('cgdggd');
+
     await page.context().setOffline(true);
     await page.reload();
     assert.equal(await preset.inputValue(),'cgdggd');
-    await page.locator('#motionPanel > summary').click();
-    await page.locator('#motionPreset').selectOption('Em C G D');
-    assert.equal(await page.locator('#motionSteps .motion-phase').count(),4);
+    assert.ok(await page.locator('#shapes .diag').first().isVisible());
+    assert.equal(await favorite.getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#favoriteCount').textContent(),'1');
+    await page.locator('#duoView').click();
+    assert.ok(await page.locator('#duoPairs .duo-main .diag').isVisible());
     assert.deepEqual(errors,[]);
-    console.log('PASS cinco afinaciones, G de referencia, controles de trayectorias, PWA instalable y dúo offline');
+    console.log('PASS cinco afinaciones, G de referencia, consulta y enlace contextual, favoritos con exportación e importación, PWA instalable y dúo offline');
   } finally {
     await persistent.close();
     await fs.rm(profile,{recursive:true,force:true});
@@ -96,18 +162,16 @@ async function arrange() {
 }
 
 async function update() {
-  if (!old) return;
-  let revision=17;
+  if (!versions[19]) return;
+  const sequence=versions[17]&&versions[18] ? [17,18,19,20] : [19,20];
+  let revision=sequence[0];
   const server=http.createServer(async (req,res)=>{
     const url=new URL(req.url,'http://localhost');
     if (url.pathname==='/health') { res.writeHead(200,{'Content-Type':'text/html'}).end('<title>Ready</title>'); return; }
     if (!url.pathname.startsWith('/acordes/')) { res.writeHead(404).end(); return; }
     const asset=url.pathname.slice('/acordes/'.length)||'index.html';
     try {
-      let body=await fs.readFile(path.join(revision===17?old:repo,asset));
-      if (revision===19 && asset==='service-worker.js') {
-        body=body.toString().replace('acordes-circulo-v18','acordes-circulo-v19');
-      }
+      const body=await fs.readFile(path.join(versions[revision],asset));
       res.writeHead(200,{'Content-Type':types[path.extname(asset)]||'text/plain','Cache-Control':'no-store'}).end(body);
     } catch { res.writeHead(404).end(); }
   });
@@ -140,37 +204,44 @@ async function update() {
     let page=await launchInstalled(control);
     await control.close();
     await page.locator('#preset').selectOption('dadgad');
-    assert.ok(await page.evaluate(async ()=>(await caches.keys()).includes('acordes-circulo-v17')));
-    revision=18;
-    await page.evaluate(async ()=>(await navigator.serviceWorker.getRegistration()).update());
-    await page.waitForFunction(async ()=>(await navigator.serviceWorker.getRegistration()).waiting);
-    assert.match(await page.locator('#engineInfo').innerText(),/v14/);
-    await page.close();
-    control=await context.newPage();
-    await control.goto(new URL('/health',local).href);
-    await control.waitForFunction(async scope=>{
-      const registration=await navigator.serviceWorker.getRegistration(scope);
-      return registration?.active?.state==='activated' && !registration.waiting &&
-        !(await caches.keys()).includes('acordes-circulo-v17');
-    },local);
-    page=await launchInstalled(control);
+    for (const next of sequence.slice(1)) {
+      const current=revision;
+      await page.waitForFunction(async v=>(await caches.keys()).includes('acordes-circulo-v'+v),current);
+      revision=next;
+      await page.evaluate(async ()=>(await navigator.serviceWorker.getRegistration()).update());
+      await page.waitForFunction(async ()=>(await navigator.serviceWorker.getRegistration()).waiting);
+      if (current===17) {
+        await page.close();
+        control=await context.newPage();
+        await control.goto(new URL('/health',local).href);
+        await control.waitForFunction(async scope=>{
+          const registration=await navigator.serviceWorker.getRegistration(scope);
+          return registration?.active?.state==='activated' && !registration.waiting &&
+            !(await caches.keys()).includes('acordes-circulo-v17');
+        },local);
+        page=await launchInstalled(control);
+        await control.close();
+      } else {
+        await Promise.all([
+          page.waitForEvent('framenavigated',{predicate:frame=>frame===page.mainFrame()}),
+          page.locator('#updateApp').click(),
+        ]);
+        await page.waitForFunction(async ({oldCache,newCache})=>{
+          const keys=await caches.keys();
+          return keys.includes(newCache)&&!keys.includes(oldCache);
+        },{oldCache:'acordes-circulo-v'+current,newCache:'acordes-circulo-v'+next});
+      }
+      await page.waitForFunction(()=>document.querySelector('#preset option[value=dadgad]'));
+      assert.equal(await page.locator('#preset').inputValue(),'dadgad');
+    }
     const upgraded=await context.newCDPSession(page);
     assert.equal((await upgraded.send('Page.getAppManifest')).manifest.id,manifestId);
-    await control.close();
-    await page.waitForFunction(()=>document.querySelector('#preset option[value=openG]'));
-    assert.equal(await page.locator('#preset').inputValue(),'dadgad');
-    await page.waitForFunction(async ()=>(await caches.keys()).includes('acordes-circulo-v18') &&
-      !(await caches.keys()).includes('acordes-circulo-v17'));
-    revision=19;
-    await page.evaluate(async ()=>(await navigator.serviceWorker.getRegistration()).update());
-    await page.locator('#updateApp').click();
-    await page.waitForFunction(async ()=>(await caches.keys()).includes('acordes-circulo-v19') &&
-      !(await caches.keys()).includes('acordes-circulo-v18'));
     await context.setOffline(true);
     await page.goto(local+'index.html?offline=1');
     assert.equal(await page.locator('#preset').inputValue(),'dadgad');
-    assert.ok(await page.locator('#duoPairs .duo-main').isVisible());
-    console.log('PASS PWA instalada y abierta con el lanzador de Chromium; actualización v17→v18 con ID y afinación persistentes; actualización posterior aceptada e inicio offline');
+    assert.ok(await page.locator('#shapes .diag').first().isVisible());
+    assert.ok(await page.locator('#favoriteToggle').isVisible());
+    console.log('PASS PWA instalada en Chromium, actualización '+sequence.map(v=>'v'+v).join('→')+' con ID y afinación persistentes e inicio offline');
   } finally {
     await context.close();
     await fs.rm(profile,{recursive:true,force:true});

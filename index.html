@@ -1,57 +1,105 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#151416">
-<title>Acordes · Afinaciones</title>
-<link rel="manifest" href="manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Acordes">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="acordes.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151416">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Acordes">
+  <title>Acordes Studio</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="acordes.css">
 </head>
 <body>
-<header><div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 7h7v26H7zM17 7h7v26h-7zM27 7h7v26h-7z" fill="currentColor"/><path d="M3 14h34M3 24h34" stroke="#151416" stroke-width="2.5"/></svg><div><h1>acordes<span class="brand-studio"> studio</span></h1><p class="sub" id="appSubtitle">Círculo de quintas · Guitarra</p></div></div><div class="topline">ESTUDIO ARMÓNICO</div></header>
-<main><div class="instrument-tabs" role="group" aria-label="Instrumento">
-  <button type="button" id="guitarTab" class="on" aria-pressed="true"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M11 8l5-5 2 2-5 5M9 8c-2-1-3 1-3 3-3 0-5 3-3 5s5 1 6-2c2 0 4-2 2-4"/><circle cx="8" cy="12" r="1"/></svg><span>Guitarra</span></button>
-  <button type="button" id="pianoTab" aria-pressed="false"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2" y="4" width="16" height="12" rx="1"/><path d="M6 4v12m4-12v12m4-12v12M5 4v7h2V4m6 0v7h2V4"/></svg><span>Piano</span></button>
-</div>
-<section class="panel tuning-panel" id="tuningPanel">
-<h2 class="sectionhead"><span class="num" id="tuningIndex">01</span> Afinación</h2>
-<div class="tuning-right"><select id="preset" aria-label="Afinación"></select><div id="strings" role="group" aria-label="Notas de cuerda grave a aguda"></div></div>
-</section>
-<div class="main-grid">
-<section class="panel"><h2 class="sectionhead"><span class="num" id="keyIndex">02</span> Tonalidad</h2><div id="circle"></div><p class="wheelhint"><b>Exterior</b> mayor &nbsp;·&nbsp; <b>Interior</b> menor relativo · mismo color</p></section>
-<section class="panel">
-<h2 class="sectionhead"><span class="num" id="chordIndex">03</span> Acorde</h2>
-<div class="currentkey" id="keyName">Do mayor</div><p class="keyhint" id="keyHint">Elige uno de los acordes de la tonalidad.</p>
-<div class="chordmode"><button type="button" id="triads" class="on" aria-pressed="true">Tríadas</button><button type="button" id="sevenths" aria-pressed="false">Séptimas</button></div>
-<div id="degreeChords" role="group" aria-label="Acordes de la tonalidad"></div>
-<button type="button" id="extraToggle" aria-controls="extraBox" aria-expanded="false">Elegir otro acorde</button>
-<div id="extraBox" hidden><div class="grid2"><select id="root" aria-label="Nota fundamental"></select><select id="quality" aria-label="Tipo de acorde"></select></div></div>
-</section>
-</div>
-<section class="panel results-panel" id="results">
-<div class="results-top"><div><h2 class="sectionhead"><span class="num" id="resultIndex">04</span> <span id="resultKind">Posiciones de </span><span id="chosenChord">C</span></h2><div id="notesLine">C · E · G</div><div class="engine-info" id="engineInfo" aria-live="polite">Motor de arreglos</div></div><div id="count"></div></div>
-<div class="duo-switch" id="duoSwitch" role="group" aria-label="Propuestas para una o dos guitarras">
-  <button type="button" id="soloView" aria-pressed="false">Una guitarra</button>
-  <button type="button" id="duoView" class="on" aria-pressed="true">Dos guitarras</button>
-</div>
-<div class="shapes" id="shapes" aria-live="polite"></div>
-<div class="duo-pairs" id="duoPairs" aria-live="polite" hidden></div>
-<details class="motion-panel" id="motionPanel" hidden>
-  <summary><span>Conducción de voces</span><small id="motionLabel"></small></summary>
-  <div class="motion-body" id="motionBody"></div>
-</details>
-<p class="legend" id="legendGuitar"><b>●</b> traste pulsado &nbsp;·&nbsp; ○ cuerda al aire &nbsp;·&nbsp; × no tocar. Diagramas: 6.ª cuerda a 1.ª.</p>
-<p class="legend" id="legendPiano" hidden><b>●</b> notas del acorde resaltadas. Cada inversión muestra las notas de grave a aguda; la nota más grave aparece después de /.</p>
-<button type="button" id="updateApp" hidden>Actualizar Acordes</button>
-</section>
-</main>
-<footer><span id="footerText">Posiciones calculadas según la afinación seleccionada</span><span class="release">Diseño v17 · Sistema Cinemático v91</span></footer>
-<script type="module" src="./app.mjs"></script>
+  <header class="studio-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 7h7v26H7zM17 7h7v26h-7zM27 7h7v26h-7z" fill="currentColor"/><path class="mark-strings" d="M3 14h34M3 24h34" stroke-width="2.5"/></svg>
+      <h1>acordes<span class="brand-studio"> studio</span></h1>
+    </div>
+    <div class="instrument-tabs" role="group" aria-label="Instrumento">
+      <button type="button" id="guitarTab" class="on" aria-pressed="true"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M11 8l5-5 2 2-5 5M9 8c-2-1-3 1-3 3-3 0-5 3-3 5s5 1 6-2c2 0 4-2 4-4"/><circle cx="8" cy="12" r="1"/></svg><span>Guitarra</span></button>
+      <button type="button" id="pianoTab" aria-pressed="false"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2" y="4" width="16" height="12" rx="1"/><path d="M6 4v12m4-12v12m4-12v12M5 4v7h2V4m6 0v7h2V4"/></svg><span>Piano</span></button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="lookup">
+      <section class="tuning-panel" id="tuningPanel">
+        <label for="preset">Afinación</label>
+        <div class="tuning-controls">
+          <select id="preset"></select>
+          <div id="strings" role="group" aria-label="Notas de cuerda grave a aguda"></div>
+        </div>
+      </section>
+
+      <details class="key-panel" id="keyPanel" open>
+        <summary><span>Tonalidad</span><strong id="keyName">C mayor</strong></summary>
+        <div id="circle"></div>
+        <p class="wheelhint">Exterior mayor · Interior relativo menor</p>
+      </details>
+
+      <section class="chord-panel" aria-label="Acorde">
+        <div class="chord-header">
+          <h2>Acorde</h2>
+          <div class="chordmode" role="group" aria-label="Tipo de armonización">
+            <button type="button" id="triads" class="on" aria-pressed="true">Tríadas</button>
+            <button type="button" id="sevenths" aria-pressed="false">Séptimas</button>
+          </div>
+        </div>
+        <div id="degreeChords" role="group" aria-label="Acordes de la tonalidad"></div>
+        <button type="button" id="extraToggle" aria-controls="extraBox" aria-expanded="false">Elegir otro acorde</button>
+        <div id="extraBox" hidden>
+          <select id="root" aria-label="Nota fundamental"></select>
+          <select id="quality" aria-label="Tipo de acorde"></select>
+        </div>
+      </section>
+    </div>
+
+    <section class="results-panel" id="results" aria-labelledby="resultsHeading">
+      <div class="results-top">
+        <div class="results-chord">
+          <h2 id="resultsHeading" tabindex="-1"><span class="sr-only" id="resultKind">Posiciones de </span><span id="chosenChord">C</span></h2>
+          <p id="notesLine">C · E · G</p>
+        </div>
+        <div class="results-tools">
+          <div id="count" role="status"></div>
+          <button type="button" id="favoriteToggle" aria-label="Favorito" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.5-4.4 6.3-.9Z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="duo-switch" id="duoSwitch" role="group" aria-label="Propuestas para una o dos guitarras">
+        <button type="button" id="soloView" class="on" aria-pressed="true">Una guitarra</button>
+        <button type="button" id="duoView" aria-pressed="false">Dos guitarras</button>
+      </div>
+      <div class="shapes" id="shapes"></div>
+      <div class="duo-pairs" id="duoPairs" hidden></div>
+
+      <details class="motion-panel" id="motionPanel" hidden>
+        <summary><span>Enlace con el acorde anterior</span><small id="motionLabel"></small></summary>
+        <div class="motion-body" id="motionBody"></div>
+      </details>
+      <p class="legend" id="legendGuitar">● Pulsada · ○ Al aire · × Silenciada · 6.ª a 1.ª</p>
+      <p class="legend" id="legendPiano" hidden>Las notas resaltadas se leen de grave a aguda.</p>
+
+      <details class="favorites" id="favoritesPanel">
+        <summary><span>Favoritos</span><span id="favoriteCount">0</span></summary>
+        <ul id="favoritesList"></ul>
+        <p id="favoritesEmpty">Pulsa la estrella para guardar el acorde y la afinación.</p>
+        <div class="favorite-actions">
+          <button type="button" id="exportFavorites">Exportar</button>
+          <button type="button" id="importFavorites">Importar</button>
+          <input type="file" id="favoritesFile" accept=".json,application/json" hidden>
+        </div>
+        <p id="favoritesStatus" role="status"></p>
+      </details>
+      <button type="button" id="updateApp" hidden>Actualizar Acordes</button>
+    </section>
+  </main>
+  <script type="module" src="./app.mjs"></script>
 </body>
 </html>
