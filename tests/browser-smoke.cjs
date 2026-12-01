@@ -47,12 +47,24 @@ async function smoke(browser, width, height) {
     await page.locator('#soloView').click();
     assert.ok(await page.locator('#shapes .diag').first().isVisible());
     await validateLayout(page, 'Guitarra individual');
+    if (width < 430) {
+      assert.equal(await page.locator('#keyPanel').evaluate(el=>el.open),false);
+      const bounds = await page.locator('#shapes .diag').first().boundingBox();
+      assert.ok(bounds.y < height && bounds.width >= 112,'First diagram should start in the first mobile viewport');
+    }
+    if (shots) {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({path:shots+'/acordes-'+width+'-consulta.png',fullPage:true});
+    }
 
+    const keyPanel = page.locator('#keyPanel');
+    if (!await keyPanel.evaluate(el => el.open)) await keyPanel.locator('summary').click();
     const sector = page.locator('#circle [data-key="G"][data-mode="maj"]');
     await sector.focus();
     await page.keyboard.press('Enter');
     assert.equal(await sector.getAttribute('aria-pressed'), 'true');
     assert.equal(await sector.evaluate(el => document.activeElement === el), true);
+    if (width < 760) await keyPanel.locator('summary').click();
     const chord = page.locator('[data-degree="3"]');
     await chord.focus();
     await page.keyboard.press('Space');
@@ -100,6 +112,7 @@ async function smoke(browser, width, height) {
       return faces.map(family => family[0]?.status);
     });
     assert.deepEqual(fonts, ['loaded', 'loaded', 'loaded']);
+    if (!await keyPanel.evaluate(el => el.open)) await keyPanel.locator('summary').click();
     assert.ok(await page.locator('#circle .wheel-sector').first().isVisible());
     await page.locator('#pianoTab').click();
     assert.ok(await page.locator('.piano-card').first().isVisible());

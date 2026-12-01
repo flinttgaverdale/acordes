@@ -1,5 +1,6 @@
 import { degreeNote, LETTERS, mod12, NATURAL, parseChord, pcOf, QUALITIES, SUFFIX } from "./engine/theory.mjs";
 import { scalePcs, TUNINGS } from "./engine/tunings.mjs";
+import { createFavoritesView } from "./favorites.mjs";
 import { createGuitarView } from "./guitar-duo.mjs";
 import { createMotionView } from "./guitar-motion.mjs";
 import { PIANO_CHOICES, renderPiano } from "./piano.mjs";
@@ -11,6 +12,7 @@ let guitarSelection = null;
 let pianoSelection = null;
 const guitar = createGuitarView(el,drawResults);
 const motion = createMotionView(el);
+const favorites = createFavoritesView(el,openFavorite);
 
 /* Tonalidades en orden de quintas. Parejas de relativo mayor / menor. */
 const CIRCLE=[
@@ -62,21 +64,19 @@ function drawCircle(){
    const key=pair[mode==="maj"?0:1];
    const selected=currentKey===key&&currentMode===mode;
    const angle=-90+i*30,r1=mode==="maj"?118:69,r2=mode==="maj"?169:116;
-   const c=xy((r1+r2)/2,angle),fill=selected?"#dfba7b":mode==="maj"?"#30383a":"#262d30";
-   const color=selected?"#252018":mode==="maj"?"#f1f0e9":"#c6cfca";
+   const c=xy((r1+r2)/2,angle);
    html+='<g class="wheel-sector" data-key="'+key+'" data-mode="'+mode+'" role="button" tabindex="0" aria-label="'+key+' '+(mode==="maj"?"mayor":"menor")+'" aria-pressed="'+selected+'">';
-   html+='<path d="'+sector(r1,r2,angle-14.6,angle+14.6)+'" fill="'+fill+'"/>';
-   html+='<text x="'+c[0].toFixed(2)+'" y="'+c[1].toFixed(2)+'" fill="'+color+'" font-size="'+(mode==="maj"?17:13)+'" font-weight="650" text-anchor="middle" dominant-baseline="central">'+key+'</text></g>';
+   html+='<path d="'+sector(r1,r2,angle-14.6,angle+14.6)+'"/>';
+   html+='<text x="'+c[0].toFixed(2)+'" y="'+c[1].toFixed(2)+'" font-size="'+(mode==="maj"?17:13)+'" font-weight="650" text-anchor="middle" dominant-baseline="central">'+key+'</text></g>';
   });
  });
- html+='<circle cx="180" cy="180" r="66" fill="#192024" stroke="#455053"/>';
- html+='<text x="180" y="174" fill="#dfba7b" font-size="27" font-weight="700" text-anchor="middle">'+currentKey+'</text>';
- html+='<text x="180" y="198" fill="#adb6b3" font-size="11" letter-spacing="2" text-anchor="middle">'+(currentMode==="maj"?"MAYOR":"MENOR")+'</text></svg>';
+ html+='<circle cx="180" cy="180" r="66" class="wheel-core"/>';
+ html+='<text x="180" y="174" font-size="27" font-weight="700" text-anchor="middle">'+currentKey+'</text>';
+ html+='<text x="180" y="198" font-size="11" letter-spacing="2" text-anchor="middle">'+(currentMode==="maj"?"MAYOR":"MENOR")+'</text></svg>';
  document.getElementById("circle").innerHTML=html;
 }
 function drawChords(){
  document.getElementById("keyName").textContent=currentKey+(currentMode==="maj"?" mayor":" menor");
- document.getElementById("keyHint").textContent="Acordes diatónicos · "+(currentMode==="maj"?"escala mayor":"menor natural");
  document.getElementById("triads").classList.toggle("on",!useSevenths);
  document.getElementById("sevenths").classList.toggle("on",useSevenths);
  document.getElementById("triads").setAttribute("aria-pressed",String(!useSevenths));
@@ -92,6 +92,7 @@ function drawResults() {
  el("duoSwitch").hidden=isPiano;
  el("duoPairs").hidden=isPiano || !guitar.isDuo();
  el("shapes").hidden=!isPiano && guitar.isDuo();
+ favorites.render(tuningId,isPiano ? null : chord);
  if(isPiano){
   renderPiano(chord);
   guitar.resetContext();
@@ -110,15 +111,44 @@ function chooseWheel(el){
  currentKey=el.dataset.key;currentMode=el.dataset.mode;degree=0;custom=false;render();
  if(restoreFocus)document.querySelector('#circle [aria-pressed="true"]').focus({preventScroll:true});
 }
+function showStrings() {
+ el("strings").replaceChildren(...TUNINGS[tuningId].notes.map((note,index)=>{
+  const item=document.createElement("span");
+  item.className="stringnote";
+  item.title=TUNINGS[tuningId].pitches[index];
+  item.textContent=note;
+  return item;
+ }));
+}
+
+function setTuning(tuning) {
+ tuningId=tuning;
+ el("preset").value=tuning;
+ try { localStorage.setItem("acordes:tuning",tuning); } catch {}
+ showStrings();
+}
+
+function openFavorite({tuning,root,quality}) {
+ setTuning(tuning);
+ const roots=el("root");
+ if (![...roots.options].some(option=>option.value===root)) roots.add(new Option(root,root));
+ roots.value=root;
+ el("quality").value=quality;
+ custom=true;
+ drawChords();
+ drawResults();
+ el("resultsHeading").focus();
+}
+
 function boot(){
  const preset=document.getElementById("preset");
  for(const [key,value] of Object.entries(TUNINGS)){
-  const o=document.createElement("option");o.value=key;o.textContent=value.name;preset.appendChild(o);
+  preset.add(new Option(value.name.split(" · ")[0],key));
  }
  /* Recordar afinación: inicio Open D; después respetar la última elección. */
  let savedTuning="openD";
  try{const prior=localStorage.getItem("acordes:tuning");
-   if(prior&&TUNINGS[prior])savedTuning=prior;}catch(_){}
+   if(prior&&Object.hasOwn(TUNINGS,prior))savedTuning=prior;}catch(_){}
  preset.value=savedTuning;tuningId=savedTuning;
  const root=document.getElementById("root"),qual=document.getElementById("quality");
  for(const n of ["C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B"]){
@@ -128,12 +158,7 @@ function boot(){
   const o=document.createElement("option");o.value=k;o.textContent=QUALITIES[k].name;qual.appendChild(o);
  }
  root.value="C";qual.value="maj";
- function showStrings(){document.getElementById("strings").innerHTML=TUNINGS[tuningId].notes.map((n,i)=>'<span class="stringnote" title="'+TUNINGS[tuningId].pitches[i]+'">'+n+'</span>').join("");}
- preset.addEventListener("change",()=>{
-   tuningId=preset.value;
-   try{localStorage.setItem("acordes:tuning",preset.value);}catch(_){}
-   showStrings();drawResults();
- });
+ preset.addEventListener("change",()=>{setTuning(preset.value);drawResults();});
  document.getElementById("circle").addEventListener("click",e=>{
   const el=e.target.closest(".wheel-sector");if(el)chooseWheel(el);
  });
@@ -153,7 +178,11 @@ function boot(){
  document.getElementById("extraToggle").addEventListener("click",()=>{custom=!custom;drawChords();drawResults();});
  root.addEventListener("change",()=>{custom=true;drawChords();drawResults();});
  qual.addEventListener("change",()=>{custom=true;drawChords();drawResults();});
- showStrings();render();
+ showStrings();
+ const wide = matchMedia("(min-width: 760px)");
+ el("keyPanel").open = wide.matches;
+ wide.addEventListener("change",event=>{el("keyPanel").open=event.matches;});
+ render();
 }
 function switchInstrument(next) {
  if(next===instrument)return;
@@ -179,11 +208,6 @@ function switchInstrument(next) {
  el("tuningPanel").hidden=piano;
  el("legendGuitar").hidden=piano;
  el("legendPiano").hidden=!piano;
- el("appSubtitle").textContent="Círculo de quintas · "+(piano?"Piano":"Guitarra");
- el("footerText").textContent=piano?"Acordes básicos e inversiones completas":"Posiciones calculadas según la afinación seleccionada";
- el("keyIndex").textContent=piano?"01":"02";
- el("chordIndex").textContent=piano?"02":"03";
- el("resultIndex").textContent=piano?"03":"04";
  render();
 }
 el("guitarTab").addEventListener("click",()=>switchInstrument("guitar"));
