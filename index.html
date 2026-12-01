@@ -1,541 +1,105 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#151416">
-<title>Acordes · Afinaciones</title>
-<link rel="manifest" href="manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Acordes">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="acordes.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151416">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Acordes">
+  <title>Acordes Studio</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="acordes.css">
 </head>
 <body>
-<header><div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 7h7v26H7zM17 7h7v26h-7zM27 7h7v26h-7z" fill="currentColor"/><path d="M3 14h34M3 24h34" stroke="#151416" stroke-width="2.5"/></svg><div><h1>acordes<span class="brand-studio"> studio</span></h1><p class="sub" id="appSubtitle">Círculo de quintas · Guitarra</p></div></div><div class="topline">ESTUDIO ARMÓNICO</div></header>
-<main><div class="instrument-tabs" role="group" aria-label="Instrumento">
-  <button type="button" id="guitarTab" class="on" aria-pressed="true"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M11 8l5-5 2 2-5 5M9 8c-2-1-3 1-3 3-3 0-5 3-3 5s5 1 6-2c2 0 4-2 2-4"/><circle cx="8" cy="12" r="1"/></svg><span>Guitarra</span></button>
-  <button type="button" id="pianoTab" aria-pressed="false"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2" y="4" width="16" height="12" rx="1"/><path d="M6 4v12m4-12v12m4-12v12M5 4v7h2V4m6 0v7h2V4"/></svg><span>Piano</span></button>
-</div>
-<section class="panel tuning-panel" id="tuningPanel">
-<h2 class="sectionhead"><span class="num" id="tuningIndex">01</span> Afinación</h2>
-<div class="tuning-right"><select id="preset" aria-label="Afinación"></select><div id="strings" role="group" aria-label="Notas de cuerda grave a aguda"></div></div>
-</section>
-<div class="main-grid">
-<section class="panel"><h2 class="sectionhead"><span class="num" id="keyIndex">02</span> Tonalidad</h2><div id="circle"></div><p class="wheelhint"><b>Exterior</b> mayor &nbsp;·&nbsp; <b>Interior</b> menor relativo · mismo color</p></section>
-<section class="panel">
-<h2 class="sectionhead"><span class="num" id="chordIndex">03</span> Acorde</h2>
-<div class="currentkey" id="keyName">Do mayor</div><p class="keyhint" id="keyHint">Elige uno de los acordes de la tonalidad.</p>
-<div class="chordmode"><button type="button" id="triads" class="on" aria-pressed="true">Tríadas</button><button type="button" id="sevenths" aria-pressed="false">Séptimas</button></div>
-<div id="degreeChords" role="group" aria-label="Acordes de la tonalidad"></div>
-<button type="button" id="extraToggle" aria-controls="extraBox" aria-expanded="false">Elegir otro acorde</button>
-<div id="extraBox" hidden><div class="grid2"><select id="root" aria-label="Nota fundamental"></select><select id="quality" aria-label="Tipo de acorde"></select></div></div>
-</section>
-</div>
-<section class="panel results-panel" id="results">
-<div class="results-top"><div><h2 class="sectionhead"><span class="num" id="resultIndex">04</span> <span id="resultKind">Posiciones de </span><span id="chosenChord">C</span></h2><div id="notesLine">C · E · G</div><div class="engine-info" id="engineInfo" aria-live="polite">Motor Open D · v14</div></div><div id="count">4 diagramas</div></div>
-<div class="duo-switch" id="duoSwitch" role="group" aria-label="Propuestas para una o dos guitarras">
-  <button type="button" id="soloView" aria-pressed="false">Una guitarra</button>
-  <button type="button" id="duoView" class="on" aria-pressed="true">Dos guitarras</button>
-</div>
-<div class="shapes" id="shapes" aria-live="polite"></div>
-<div class="duo-pairs" id="duoPairs" aria-live="polite" hidden></div>
-<details class="motion-panel" id="motionPanel" hidden>
-  <summary><span>Conducción de voces</span><small id="motionLabel"></small></summary>
-  <div class="motion-body" id="motionBody"></div>
-</details>
-<p class="legend" id="legendGuitar"><b>●</b> traste pulsado &nbsp;·&nbsp; ○ cuerda al aire &nbsp;·&nbsp; × no tocar. Diagramas: 6.ª cuerda a 1.ª.</p>
-<p class="legend" id="legendPiano" hidden><b>●</b> notas del acorde resaltadas. Cada inversión muestra las notas de grave a aguda; la nota más grave aparece después de /.</p>
-</section>
-</main>
-<footer><span id="footerText">Posiciones calculadas según la afinación seleccionada</span><span class="release">Diseño v17 · Sistema Cinemático v91</span></footer>
-<script>
+  <header class="studio-header">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 7h7v26H7zM17 7h7v26h-7zM27 7h7v26h-7z" fill="currentColor"/><path class="mark-strings" d="M3 14h34M3 24h34" stroke-width="2.5"/></svg>
+      <h1>acordes<span class="brand-studio"> studio</span></h1>
+    </div>
+    <div class="instrument-tabs" role="group" aria-label="Instrumento">
+      <button type="button" id="guitarTab" class="on" aria-pressed="true"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M11 8l5-5 2 2-5 5M9 8c-2-1-3 1-3 3-3 0-5 3-3 5s5 1 6-2c2 0 4-2 4-4"/><circle cx="8" cy="12" r="1"/></svg><span>Guitarra</span></button>
+      <button type="button" id="pianoTab" aria-pressed="false"><svg class="module-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2" y="4" width="16" height="12" rx="1"/><path d="M6 4v12m4-12v12m4-12v12M5 4v7h2V4m6 0v7h2V4"/></svg><span>Piano</span></button>
+    </div>
+  </header>
 
+  <main class="workspace">
+    <div class="lookup">
+      <section class="tuning-panel" id="tuningPanel">
+        <label for="preset">Afinación</label>
+        <div class="tuning-controls">
+          <select id="preset"></select>
+          <div id="strings" role="group" aria-label="Notas de cuerda grave a aguda"></div>
+        </div>
+      </section>
 
-"use strict";
+      <details class="key-panel" id="keyPanel" open>
+        <summary><span>Tonalidad</span><strong id="keyName">C mayor</strong></summary>
+        <div id="circle"></div>
+        <p class="wheelhint">Exterior mayor · Interior relativo menor</p>
+      </details>
 
-/* ============================================================
-   NOTAS
-   ============================================================ */
-const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-const NAMES_B = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
-const PC = {"C":0,"C#":1,"Db":1,"D":2,"D#":3,"Eb":3,"E":4,"F":5,"F#":6,"Gb":6,
-            "G":7,"G#":8,"Ab":8,"A":9,"A#":10,"Bb":10,"B":11};
+      <section class="chord-panel" aria-label="Acorde">
+        <div class="chord-header">
+          <h2>Acorde</h2>
+          <div class="chordmode" role="group" aria-label="Tipo de armonización">
+            <button type="button" id="triads" class="on" aria-pressed="true">Tríadas</button>
+            <button type="button" id="sevenths" aria-pressed="false">Séptimas</button>
+          </div>
+        </div>
+        <div id="degreeChords" role="group" aria-label="Acordes de la tonalidad"></div>
+        <button type="button" id="extraToggle" aria-controls="extraBox" aria-expanded="false">Elegir otro acorde</button>
+        <div id="extraBox" hidden>
+          <select id="root" aria-label="Nota fundamental"></select>
+          <select id="quality" aria-label="Tipo de acorde"></select>
+        </div>
+      </section>
+    </div>
 
-/* ============================================================
-   AFINACIONES PRECARGADAS  (de la 6ª grave a la 1ª aguda)
-   ============================================================ */
-const TUNINGS = {
- standard: {name:"Standard · E A D G B E", notes:["E","A","D","G","B","E"]},
- openD: {name:"Open D · D A D F# A D", notes:["D","A","D","F#","A","D"]},
- dadgad: {name:"DADGAD · D A D G A D", notes:["D","A","D","G","A","D"]},
- cgdggd: {name:"CGDGGD · C G D G G D", notes:["C","G","D","G","G","D"]}
-};
+    <section class="results-panel" id="results" aria-labelledby="resultsHeading">
+      <div class="results-top">
+        <div class="results-chord">
+          <h2 id="resultsHeading" tabindex="-1"><span class="sr-only" id="resultKind">Posiciones de </span><span id="chosenChord">C</span></h2>
+          <p id="notesLine">C · E · G</p>
+        </div>
+        <div class="results-tools">
+          <div id="count" role="status"></div>
+          <button type="button" id="favoriteToggle" aria-label="Favorito" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.5-4.4 6.3-.9Z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="duo-switch" id="duoSwitch" role="group" aria-label="Propuestas para una o dos guitarras">
+        <button type="button" id="soloView" class="on" aria-pressed="true">Una guitarra</button>
+        <button type="button" id="duoView" aria-pressed="false">Dos guitarras</button>
+      </div>
+      <div class="shapes" id="shapes"></div>
+      <div class="duo-pairs" id="duoPairs" hidden></div>
 
-/* ============================================================
-   TIPOS DE ACORDE
-   intervalos desde la fundamental
-   ============================================================ */
-const QUALITIES = {
-  "maj":  { name:"Mayor",        int:[0,4,7]           },
-  "min":  { name:"Menor",        int:[0,3,7]           },
-  "7":    { name:"Séptima (7)",  int:[0,4,7,10]        },
-  "maj7": { name:"Maj7",         int:[0,4,7,11]        },
-  "m7":   { name:"Menor 7",      int:[0,3,7,10]        },
-  "m7b5": { name:"Semidisminuido",int:[0,3,6,10]       },
-  "dim":  { name:"Disminuido",   int:[0,3,6]           },
-  "dim7": { name:"Disminuido 7", int:[0,3,6,9]         },
-  "aug":  { name:"Aumentado",    int:[0,4,8]           },
-  "sus2": { name:"Sus2",         int:[0,2,7]           },
-  "sus4": { name:"Sus4",         int:[0,5,7]           },
-  "6":    { name:"Sexta",        int:[0,4,7,9]         },
-  "m6":   { name:"Menor 6",      int:[0,3,7,9]         },
-  "9":    { name:"Novena",       int:[0,4,7,10,2]      },
-  "maj9": { name:"Maj9",         int:[0,4,7,11,2]      },
-  "m9":   { name:"Menor 9",      int:[0,3,7,10,2]      },
-  "add9": { name:"Add9",         int:[0,4,7,2]         },
-  "5":    { name:"Power (5)",    int:[0,7]             },
-  "mM7":  { name:"Menor-Maj7",   int:[0,3,7,11]        },
-  "7sus4":{ name:"7sus4",        int:[0,5,7,10]        }
-};
+      <details class="motion-panel" id="motionPanel" hidden>
+        <summary><span>Enlace con el acorde anterior</span><small id="motionLabel"></small></summary>
+        <div class="motion-body" id="motionBody"></div>
+      </details>
+      <p class="legend" id="legendGuitar">● Pulsada · ○ Al aire · × Silenciada · 6.ª a 1.ª</p>
+      <p class="legend" id="legendPiano" hidden>Las notas resaltadas se leen de grave a aguda.</p>
 
-/* Sufijo de texto para el nombre del acorde */
-const SUFFIX = {
-  "maj":"", "min":"m", "7":"7", "maj7":"maj7", "m7":"m7", "m7b5":"m7b5",
-  "dim":"dim", "dim7":"dim7", "aug":"aug", "sus2":"sus2", "sus4":"sus4",
-  "6":"6", "m6":"m6", "9":"9", "maj9":"maj9", "m9":"m9", "add9":"add9",
-  "5":"5", "mM7":"m(maj7)", "7sus4":"7sus4"
-};
-
-
-/* ============================================================
-   PARSER DE ACORDES ESCRITOS
-   Acepta: C, Cm, Cmaj7, C7, Cm7, Cm7b5, Cdim, Cdim7, Caug,
-           Csus2, Csus4, C6, Cm6, C9, Cmaj9, Cm9, Cadd9, C5,
-           C#m, Dbmaj7, Bb7, Ebm7, F#m7b5, Am/G (bajo alternativo)
-   ============================================================ */
-const ROOT_REGEX = /^([A-Ga-g])([#b♯♭]?)/;
-
-/* Tabla de sufijos: de más largo a más corto (orden importa) */
-const SUFFIX_MAP = [
-  ["maj13",   "maj9"],   // aproximación: no hay maj13, usamos maj9
-  ["m13",     "m9"],
-  ["13",      "9"],
-  ["maj11",   "maj9"],
-  ["m11",     "m9"],
-  ["11",      "9"],
-  ["maj9",    "maj9"],
-  ["m9",      "m9"],
-  ["add9",    "add9"],
-  ["maj7#11", "maj7"],
-  ["maj7",    "maj7"],
-  ["m7b5",    "m7b5"],
-  ["m7-5",    "m7b5"],
-  ["ø",       "m7b5"],
-  ["ø7",      "m7b5"],
-  ["dim7",    "dim7"],
-  ["o7",      "dim7"],
-  ["m7",      "m7"],
-  ["min7",    "m7"],
-  ["min",     "min"],
-  ["dim",     "dim"],
-  ["aug",     "aug"],
-  ["+",       "aug"],
-  ["sus2",    "sus2"],
-  ["sus4",    "sus4"],
-  ["sus",     "sus4"],
-  ["mM7",     "mM7"],
-  ["m(maj7)", "mM7"],
-  ["7sus4",   "7sus4"],
-  ["7sus",    "7sus4"],
-  ["m6",      "m6"],
-  ["6",       "6"],
-  ["m",       "min"],
-  ["maj",     "maj"],
-  ["M",       "maj"],
-  ["5",       "5"],
-  ["9",       "9"],
-  ["7",       "7"],
-  ["" ,       "maj"]
-];
-
-function parseChord(text){
-  if (!text) return null;
-  let t = text.trim().replace(/\s+/g, "");
-
-  // Slash chord: Am/G  -> nos quedamos con la parte principal
-  let bass = null;
-  const slash = t.indexOf("/");
-  if (slash > 0){
-    bass = t.slice(slash + 1);
-    t = t.slice(0, slash);
-  }
-
-  const m = t.match(ROOT_REGEX);
-  if (!m) return null;
-
-  let letter = m[1].toUpperCase();
-  let acc = m[2] || "";
-  acc = acc.replace("♯", "#").replace("♭", "b");
-
-  const rootName = letter + acc;
-  if (PC[rootName] === undefined) return null;
-
-  let rest = t.slice(m[0].length);
-
-  // Normalizar notaciones alternativas
-  rest = rest.replace(/^Δ/, "maj");
-  rest = rest.replace(/^M(?!aj)/, "maj");
-  rest = rest.replace(/^−/, "b");
-
-  // Buscar el sufijo más largo que case
-  let qualKey = null;
-  for (const [suf, qk] of SUFFIX_MAP){
-    if (rest === suf){ qualKey = qk; break; }
-  }
-  if (qualKey === null){
-    // Aceptar sufijos con extensiones añadidas tipo "maj7/9" improvisadas
-    for (const [suf, qk] of SUFFIX_MAP){
-      if (suf && rest.startsWith(suf)){ qualKey = qk; break; }
-    }
-  }
-  if (qualKey === null) return null;
-
-  return { root: rootName, pc: PC[rootName], quality: qualKey, bass };
-}
-
-/* ============================================================
-   ESTADO
-   ============================================================ */
-const MAX_FRET = 12;      // hasta dónde buscamos
-const SPAN_MAX = 4;       // abertura máxima de la cejilla
-const MIN_STRINGS = 4;    // mínimo de cuerdas sonando
-let tuning = TUNINGS.standard.notes.slice();
-let showAll = false;
-
-/* ============================================================
-   UTILIDADES
-   ============================================================ */
-function midiOf(name, octave){ return (PC[name] + 12*(octave+1)); }
-function pcOf(name){ return PC[name]; }
-function mod12(n){ return ((n%12)+12)%12; }
-
-/* Devuelve el nombre enarmónico preferido según la tónica */
-function spell(pc, preferFlat){
-  return preferFlat ? NAMES_B[mod12(pc)] : NAMES[mod12(pc)];
-}
-
-/* ¿La tónica se escribe mejor con bemoles? */
-function preferFlatFor(rootName){
-  return rootName.includes("b");
-}
-
-
-
-/* La primera cuerda grave puede estar silenciada: permite acordes abiertos como C, D, Am.
-   Se exploran ventanas de 4 trastes, con cuerdas al aire solo en zonas bajas. */
-Object.assign(PC, {"E#":5,"B#":0,"Cb":11,"Fb":4});
-
-/* Ergonomía aproximada: una cejilla solo es viable si no cruza
-   cuerdas al aire o notas más graves que el traste de la cejilla. */
-function describeGrip(frets){
-  const pressing=frets.map((f,i)=>({f,i})).filter(n=>n.f>0);
-  const values=[...new Set(pressing.map(n=>n.f))];
-  let fingers=pressing.length;
-  const barres=[];
-  for(const f of values){
-    const indexes=pressing.filter(n=>n.f===f).map(n=>n.i);
-    let group=[indexes[0]];
-    function closeGroup(){
-      if(group.length>1){
-        fingers-=group.length-1;
-        barres.push({fret:f,first:group[0],last:group[group.length-1]});
-      }
-    }
-    for(let i=1;i<indexes.length;i++){
-      let valid=true;
-      for(let c=indexes[i-1]+1;c<indexes[i];c++){
-        if(frets[c]<f){valid=false;break;}
-      }
-      if(valid)group.push(indexes[i]);
-      else{closeGroup();group=[indexes[i]];}
-    }
-    closeGroup();
-  }
-  let changes=0;
-  for(let i=1;i<frets.length;i++){
-    if(frets[i]>0&&frets[i-1]>0&&Math.abs(frets[i]-frets[i-1])>=3)changes++;
-  }
-  return {fingers,barres,changes};
-}
-
-/* Buscar formas físicamente plausibles en ventanas de cuatro trastes.
-   Las cuerdas graves pueden silenciarse; esto recupera C, Am, D, etc.
-   Se comprueban TODAS las notas: sin tensiones ajenas al acorde. */
-function findShapes(rootPc,qualKey,tns){
-  const wanted=[...new Set(QUALITIES[qualKey].int.map(i=>mod12(rootPc+i)))];
-  const required=(1<<wanted.length)-1;
-  const strings=tns.map(pcOf);
-  const results=new Map();
-  for(let start=1;start<=13;start++){
-    const options=strings.map(p=>{
-      const arr=[-1];
-      if(start<=3&&wanted.includes(p))arr.push(0);
-      for(let f=start;f<=Math.min(start+3,16);f++){
-        if(wanted.includes(mod12(p+f)))arr.push(f);
-      }
-      return arr;
-    });
-    const chosen=new Array(6).fill(-1);
-    function walk(i,mask,count,started,ended){
-      if(i===6){
-        if(mask!==required||count<Math.max(3,wanted.length))return;
-        const pressed=chosen.filter(f=>f>0);
-        const min=pressed.length?Math.min(...pressed):0;
-        const max=pressed.length?Math.max(...pressed):0;
-        if(max-min>3)return;
-        const grip=describeGrip(chosen);
-        if(grip.fingers>4)return;
-        const first=chosen.findIndex(f=>f>=0);
-        if(first<0)return;
-        const bass=mod12(strings[first]+chosen[first]);
-        const open=chosen.filter(f=>f===0).length;
-        const rootBass=bass===rootPc;
-        const score=(rootBass?22:0)+count*3.5+open*1.8
-          -grip.fingers*3-(max-min)*2-max*.3
-          -grip.changes*.75-grip.barres.length*.75;
-        const signature=chosen.join(",");
-        if(!results.has(signature)){
-          results.set(signature,{
-            frets:chosen.slice(),minF:min,maxF:max,score,
-            rootBass,bassPc:bass,fingers:grip.fingers,barres:grip.barres
-          });
-        }
-        return;
-      }
-      for(const fret of options[i]){
-        if(fret>=0&&ended)continue;
-        chosen[i]=fret;
-        if(fret<0)walk(i+1,mask,count,started,started||ended);
-        else walk(i+1,mask|(1<<wanted.indexOf(mod12(strings[i]+fret))),count+1,true,false);
-      }
-    }
-    walk(0,0,0,false,false);
-  }
-  return {shapes:[...results.values()],chordPcs:wanted,requiredPcs:wanted};
-}
-
-/* Una forma cómoda por zona: abierta/baja, trastes 3–5, 6–9 y 10–16.
-   La calidad de la digitación gana a rellenar posiciones arbitrarias. */
-function pickBest(shapes){
-  if(!shapes.length)return [];
-  const sorted=shapes.slice().sort((a,b)=>b.score-a.score);
-  const chosen=[];
-  for(const [lo,hi] of [[0,2],[3,5],[6,9],[10,16]]){
-    const candidate=sorted.find(s=>
-      s.minF>=lo&&s.minF<=hi&&
-      chosen.every(p=>Math.abs(s.minF-p.minF)>=2)
-    );
-    if(candidate)chosen.push(candidate);
-  }
-  for(const shape of sorted){
-    if(chosen.length>=4)break;
-    if(chosen.every(p=>Math.abs(shape.minF-p.minF)>=2))chosen.push(shape);
-  }
-  for(const shape of sorted){
-    if(chosen.length>=4)break;
-    if(!chosen.includes(shape))chosen.push(shape);
-  }
-  return chosen.sort((a,b)=>a.minF-b.minF).slice(0,4);
-}
-function svgDiagram(shape,tns){
- const played=shape.frets.filter(f=>f>0);
- const minF=played.length?Math.min(...played):1;
- const startFret=(minF<=4 && shape.maxF<=5)?1:minF;
- const nStrings=tns.length,padL=20,padT=27,stepX=19,stepY=24,count=5;
- const sx=i=>padL+i*stepX, fy=i=>padT+i*stepY;
- const w=padL*2+(nStrings-1)*stepX,h=padT+count*stepY+9;
- let svg='<svg class="diag" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Posición '+shape.frets.map(f=>f<0?"x":f).join(", ")+'">';
- for(let i=1;i<=count;i++)svg+='<line x1="'+padL+'" y1="'+fy(i)+'" x2="'+sx(nStrings-1)+'" y2="'+fy(i)+'" stroke="#5d696b" stroke-width="1"/>';
- for(let i=0;i<nStrings;i++)svg+='<line x1="'+sx(i)+'" y1="'+padT+'" x2="'+sx(i)+'" y2="'+fy(count)+'" stroke="#708080" stroke-width="'+(2-i*.2)+'"/>';
- if(startFret===1)svg+='<line x1="'+padL+'" y1="'+padT+'" x2="'+sx(nStrings-1)+'" y2="'+padT+'" stroke="#e0e5e0" stroke-width="3.6"/>';
- else svg+='<text x="13" y="'+(padT+17)+'" fill="#aeb9b5" font-size="11" text-anchor="middle">'+startFret+'</text>';
- for(let i=0;i<nStrings;i++){
-  const f=shape.frets[i],x=sx(i);
-  svg+='<text x="'+x+'" y="12" fill="#b5c0bb" font-size="10" font-weight="650" text-anchor="middle">'+tns[i]+'</text>';
-  if(f<0)svg+='<text x="'+x+'" y="'+(padT-8)+'" text-anchor="middle" fill="#b5c0bb" font-size="13">×</text>';
-  else if(f===0)svg+='<circle cx="'+x+'" cy="'+(padT-9)+'" r="4" fill="none" stroke="#b5c0bb" stroke-width="1.6"/>';
-  else{
-   const y=fy(f-startFret+1)-stepY/2;
-   if(y>=padT&&y<=fy(count)){
-    svg+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="#dfba7b"/>';
-    svg+='<text x="'+x+'" y="'+(y+3.6)+'" font-size="10" text-anchor="middle" fill="#252018" font-weight="700">'+f+'</text>';
-   }
-  }
- }
- return svg+'</svg>';
-}
-/* Tonalidades en orden de quintas. Parejas de relativo mayor / menor. */
-const CIRCLE=[
- ["C","Am"],["G","Em"],["D","Bm"],["A","F#m"],["E","C#m"],["B","G#m"],
- ["F#","D#m"],["Db","Bbm"],["Ab","Fm"],["Eb","Cm"],["Bb","Gm"],["F","Dm"]
-];
-const NATURAL={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const LETTERS=["C","D","E","F","G","A","B"];
-const MAJOR=[0,2,4,5,7,9,11],MINOR=[0,2,3,5,7,8,10];
-const TRI_MAJ=["maj","min","min","maj","maj","min","dim"];
-const TRI_MIN=["min","dim","maj","min","min","maj","maj"];
-const SEV_MAJ=["maj7","m7","m7","maj7","7","m7","m7b5"];
-const SEV_MIN=["m7","m7b5","maj7","m7","m7","maj7","7"];
-const ROM_MAJ=["I","ii","iii","IV","V","vi","vii°"];
-const ROM_MIN=["i","ii°","III","iv","v","VI","VII"];
-let currentKey="C",currentMode="maj",degree=0,useSevenths=false,custom=false;
-function noteSpell(rootName,mode){
- const start=LETTERS.indexOf(rootName.charAt(0));
- const intervals=mode==="maj"?MAJOR:MINOR;
- return intervals.map((d,i)=>{
-  const letter=LETTERS[(start+i)%7];
-  const diff=mod12(PC[rootName]+d-NATURAL[letter]);
-  return letter+(diff===0?"":diff===1?"#":diff===11?"b":diff===2?"##":"");
- });
-}
-function currentDegrees(){
- const root=currentMode==="min"?currentKey.slice(0,-1):currentKey;
- const names=noteSpell(root,currentMode);
- const qualities=useSevenths?(currentMode==="maj"?SEV_MAJ:SEV_MIN):(currentMode==="maj"?TRI_MAJ:TRI_MIN);
- const romans=currentMode==="maj"?ROM_MAJ:ROM_MIN;
- return names.map((name,i)=>({root:name,qual:qualities[i],roman:romans[i],name:name+SUFFIX[qualities[i]]}));
-}
-function currentChord(){
- if(custom){
-  const name=document.getElementById("root").value,qual=document.getElementById("quality").value;
-  return {root:name,qual,name:name+SUFFIX[qual]};
- }
- return currentDegrees()[degree];
-}
-function xy(r,a){
- const t=a*Math.PI/180;return [180+r*Math.cos(t),180+r*Math.sin(t)];
-}
-function sector(r1,r2,a1,a2){
- const a=xy(r2,a1),b=xy(r2,a2),c=xy(r1,a2),d=xy(r1,a1);
- return "M"+a.join(" ")+" A"+r2+" "+r2+" 0 0 1 "+b.join(" ")+" L"+c.join(" ")+" A"+r1+" "+r1+" 0 0 0 "+d.join(" ")+" Z";
-}
-function drawCircle(){
- let html='<svg viewBox="0 0 360 360" role="group" aria-label="Círculo de quintas">';
- CIRCLE.forEach((pair,i)=>{
-  ["maj","min"].forEach(mode=>{
-   const key=pair[mode==="maj"?0:1];
-   const selected=currentKey===key&&currentMode===mode;
-   const angle=-90+i*30,r1=mode==="maj"?118:69,r2=mode==="maj"?169:116;
-   const c=xy((r1+r2)/2,angle),fill=selected?"#dfba7b":mode==="maj"?"#30383a":"#262d30";
-   const color=selected?"#252018":mode==="maj"?"#f1f0e9":"#c6cfca";
-   html+='<g class="wheel-sector" data-key="'+key+'" data-mode="'+mode+'" role="button" tabindex="0" aria-label="'+key+' '+(mode==="maj"?"mayor":"menor")+'" aria-pressed="'+selected+'">';
-   html+='<path d="'+sector(r1,r2,angle-14.6,angle+14.6)+'" fill="'+fill+'"/>';
-   html+='<text x="'+c[0].toFixed(2)+'" y="'+c[1].toFixed(2)+'" fill="'+color+'" font-size="'+(mode==="maj"?17:13)+'" font-weight="650" text-anchor="middle" dominant-baseline="central">'+key+'</text></g>';
-  });
- });
- html+='<circle cx="180" cy="180" r="66" fill="#192024" stroke="#455053"/>';
- html+='<text x="180" y="174" fill="#dfba7b" font-size="27" font-weight="700" text-anchor="middle">'+currentKey+'</text>';
- html+='<text x="180" y="198" fill="#adb6b3" font-size="11" letter-spacing="2" text-anchor="middle">'+(currentMode==="maj"?"MAYOR":"MENOR")+'</text></svg>';
- document.getElementById("circle").innerHTML=html;
-}
-function drawChords(){
- document.getElementById("keyName").textContent=currentKey+(currentMode==="maj"?" mayor":" menor");
- document.getElementById("keyHint").textContent="Acordes diatónicos · "+(currentMode==="maj"?"escala mayor":"menor natural");
- document.getElementById("triads").classList.toggle("on",!useSevenths);
- document.getElementById("sevenths").classList.toggle("on",useSevenths);
- document.getElementById("triads").setAttribute("aria-pressed",String(!useSevenths));
- document.getElementById("sevenths").setAttribute("aria-pressed",String(useSevenths));
- document.getElementById("degreeChords").innerHTML=currentDegrees().map((c,i)=>'<button type="button" class="degree'+(!custom&&i===degree?" on":"")+'" data-degree="'+i+'" aria-pressed="'+(!custom&&i===degree)+'"><span class="roman">'+c.roman+'</span><strong>'+c.name+'</strong></button>').join("");
- document.getElementById("extraBox").hidden=!custom;
- document.getElementById("extraToggle").setAttribute("aria-expanded",String(custom));
- document.getElementById("extraToggle").textContent=custom?"Volver a los acordes de la tonalidad":"Elegir otro acorde";
-}
-function drawResults(){
- const c=currentChord();
- const rootPc=pcOf(c.root);
- const notes=QUALITIES[c.qual].int.map(i=>spell(mod12(rootPc+i),c.root.includes("b"))).join(" · ");
- document.getElementById("chosenChord").textContent=c.name;
- document.getElementById("notesLine").textContent=notes;
- const found=findShapes(rootPc,c.qual,tuning);
- const best=pickBest(found.shapes);
- const count=document.getElementById("count");
- const cont=document.getElementById("shapes");
- count.textContent=best.length+" posici"+(best.length===1?"ón":"ones");
- if(!best.length){
-  cont.innerHTML='<div id="empty">No se encontraron posiciones completas y cómodas para este acorde en esta afinación.</div>';
-  return;
- }
- cont.innerHTML=best.map((s,i)=>{
-  const positive=s.frets.filter(f=>f>0);
-  const lo=positive.length?Math.min(...positive):0;
-  const hi=positive.length?Math.max(...positive):0;
-  const label=!positive.length?"al aire":lo===hi?"traste "+lo:"trastes "+lo+"–"+hi;
-  const bassName=s.rootBass?c.name:c.name+"/"+spell(s.bassPc,c.root.includes("b"));
-  const tab=s.frets.map(f=>f<0?"×":f).join(" · ");
-  return '<article class="shape"><div class="head"><span class="cname">'+(i+1)+'. '+bassName+'</span><span class="pos">'+label+'</span></div><div class="diagwrap">'+svgDiagram(s,tuning)+'</div><div class="meta" style="margin-top:5px">'+tab+'</div></article>';
- }).join("");
-}
-function render(){drawCircle();drawChords();drawResults();}
-function chooseWheel(el){
- const restoreFocus=document.activeElement===el;
- currentKey=el.dataset.key;currentMode=el.dataset.mode;degree=0;custom=false;render();
- if(restoreFocus)document.querySelector('#circle [aria-pressed="true"]').focus({preventScroll:true});
-}
-function boot(){
- const preset=document.getElementById("preset");
- for(const [key,value] of Object.entries(TUNINGS)){
-  const o=document.createElement("option");o.value=key;o.textContent=value.name;preset.appendChild(o);
- }
- /* Recordar afinación: inicio Open D; después respetar la última elección. */
- let savedTuning="openD";
- try{const prior=localStorage.getItem("acordes:tuning");
-   if(prior&&TUNINGS[prior])savedTuning=prior;}catch(_){}
- preset.value=savedTuning;tuning=TUNINGS[savedTuning].notes.slice();
- const root=document.getElementById("root"),qual=document.getElementById("quality");
- for(const n of ["C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B"]){
-  const o=document.createElement("option");o.value=n;o.textContent=n;root.appendChild(o);
- }
- for(const k of ["maj","min","7","maj7","m7","dim","sus2","sus4","m7b5"]){
-  const o=document.createElement("option");o.value=k;o.textContent=QUALITIES[k].name;qual.appendChild(o);
- }
- root.value="C";qual.value="maj";
- function showStrings(){document.getElementById("strings").innerHTML=tuning.map(n=>'<span class="stringnote">'+n+'</span>').join("");}
- preset.addEventListener("change",()=>{
-   tuning=TUNINGS[preset.value].notes.slice();
-   try{localStorage.setItem("acordes:tuning",preset.value);}catch(_){}
-   showStrings();drawResults();
- });
- document.getElementById("circle").addEventListener("click",e=>{
-  const el=e.target.closest(".wheel-sector");if(el)chooseWheel(el);
- });
- document.getElementById("circle").addEventListener("keydown",e=>{
-  if(e.key!=="Enter"&&e.key!==" ")return;
-  const el=e.target.closest(".wheel-sector");
-  if(el){e.preventDefault();chooseWheel(el);}
- });
- document.getElementById("degreeChords").addEventListener("click",e=>{
-  const el=e.target.closest("[data-degree]");if(!el)return;
-  const restoreFocus=document.activeElement===el;
-  degree=Number(el.dataset.degree);custom=false;drawChords();drawResults();
-  if(restoreFocus)document.querySelector('#degreeChords [aria-pressed="true"]').focus({preventScroll:true});
- });
- document.getElementById("triads").addEventListener("click",()=>{useSevenths=false;drawChords();drawResults();});
- document.getElementById("sevenths").addEventListener("click",()=>{useSevenths=true;drawChords();drawResults();});
- document.getElementById("extraToggle").addEventListener("click",()=>{custom=!custom;drawChords();drawResults();});
- root.addEventListener("change",()=>{custom=true;drawChords();drawResults();});
- qual.addEventListener("change",()=>{custom=true;drawChords();drawResults();});
- showStrings();render();
-}
-boot();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=17",{updateViaCache:"none"}).catch(()=>{}));
-
-
-</script>
-<script src="./piano.js?v=7"></script>
-<script src="./guitar-duo.js?v=7"></script>
-<script src="./guitar-motion.js?v=2"></script>
+      <details class="favorites" id="favoritesPanel">
+        <summary><span>Favoritos</span><span id="favoriteCount">0</span></summary>
+        <ul id="favoritesList"></ul>
+        <p id="favoritesEmpty">Pulsa la estrella para guardar el acorde y la afinación.</p>
+        <div class="favorite-actions">
+          <button type="button" id="exportFavorites">Exportar</button>
+          <button type="button" id="importFavorites">Importar</button>
+          <input type="file" id="favoritesFile" accept=".json,application/json" hidden>
+        </div>
+        <p id="favoritesStatus" role="status"></p>
+      </details>
+      <button type="button" id="updateApp" hidden>Actualizar Acordes</button>
+    </section>
+  </main>
+  <script type="module" src="./app.mjs"></script>
 </body>
 </html>

@@ -1,21 +1,34 @@
-# Acordes
+# Acordes Studio
 
-Acordes es una PWA para explorar tonalidades, digitaciones de guitarra e inversiones de piano. El diseño v17 adapta los tokens, superficies cromáticas, tipografía y navegación de Cinemático Studio v91: afinación y acorde en ámbar, rueda de tonalidades con los doce colores de Cinemático y anillo menor relativo, propuestas en verde y conducción de voces en azul. Manrope, Inter e IBM Plex Mono se sirven con la app y sus licencias SIL OFL se incluyen en `assets/fonts/`.
+PWA para explorar tonalidades, arreglar dos guitarras y consultar inversiones de piano. Adapta el Diseño v94 de Cinemático Studio, con rueda cromática de quintas y fuentes Manrope, Inter e IBM Plex Mono servidas desde la propia app.
 
-La caché v17 instala los estilos, las fuentes y los instrumentos como un conjunto. Cierra las pestañas antiguas para que se active la actualización. En Android, abre la web en el navegador y usa la opción de instalar la aplicación. [Abrir Acordes](https://flinttgaverdale.github.io/acordes/)
+Elige una afinación y un acorde para consultar los diagramas. En **Dos guitarras** puedes cambiar la posición principal y comparar cada acompañamiento con la sonoridad conjunta. Al cambiar de acorde, el enlace desplegable indica si la segunda guitarra conserva notas comunes.
 
-## Descarga histórica (v15)
+En móvil, toca **Tonalidad** para abrir la rueda. La estrella guarda una consulta por acorde y afinación. **Favoritos** permite volver a una consulta o transferir la lista con un JSON local. La importación suma las entradas nuevas a la lista existente.
 
-El ZIP corresponde a v15; no incluye todavía los cambios de v17.
+La caché v20 incluye la app, los módulos y las fuentes. Para actualizar una instalación v17, cierra las ventanas de Acordes que sigan abiertas y vuelve a abrirla. Las versiones posteriores muestran **Actualizar Acordes** cuando el nuevo contenido está listo. [Versión publicada](https://flinttgaverdale.github.io/acordes/)
 
-[ZIP de Acordes v15](downloads/Acordes-Web-v15.zip) · [Suma SHA-256](downloads/SHA256SUMS-Acordes-v15.txt)
+## Desarrollo y pruebas
 
-## Verificación
+Sirve la raíz del proyecto mediante HTTP. GitHub Pages puede servir los mismos archivos estáticos sin compilación.
 
-Con Playwright y Chromium disponibles, sirve la raíz con `python3 -m http.server 4253` y ejecuta `node tests/browser-smoke.cjs`. La prueba recorre guitarra individual, dúo, conducción de voces y piano en cuatro tamaños, además de comprobar el foco del círculo, los selectores, la carga sin conexión y la conservación de la caché de Cinemático. Puedes indicar un archivo local de axe-core con `ACORDES_AXE_SCRIPT` para medir accesibilidad.
+```sh
+python3 -m http.server 4253
+```
 
-Guitarra y piano conservan sus acordes admitidos. Al pasar de una digitación de guitarra a un tipo que el piano no admite, el selector muestra un valor compatible y conserva la fundamental.
+Con Node 24, Playwright y Chromium disponibles:
 
-## Vuelta atrás
+```sh
+node --test --test-isolation=none tests/engine.test.mjs tests/favorites.test.mjs
+python -m unittest discover -s tests -p 'test_*.py'
+ACORDES_TEST_URL=http://127.0.0.1:4253/ node tests/browser-smoke.cjs
+ACORDES_TEST_URL=http://127.0.0.1:4253/ node tests/browser-arrangement.cjs
+```
 
-`dcefb746` conserva el diseño v15. Para restaurarlo en un commit nuevo, incrementa la caché a v18 y conserva el mecanismo de limpieza limitado a Acordes.
+Las pruebas de navegador aceptan `ACORDES_CHROMIUM` para usar un Chromium existente, `ACORDES_AXE_SCRIPT` para cargar axe-core y `ACORDES_SCREENSHOTS` para guardar capturas. Con `ACORDES_V19_DIR` apuntando a un árbol de `9f270f0` se prueba la actualización a v20. Añade `ACORDES_V17_DIR` y `ACORDES_V18_DIR` con árboles de `54c2f24` y `3219b6e` para probar toda la cadena desde v17.
+
+El extractor se ejecuta con PyMuPDF, Pillow y Tesseract. El procedimiento, las cifras agregadas y los criterios de revisión están en el [informe técnico](docs/informe-motor-voicings.md).
+
+La [auditoría de digitaciones](docs/perfeccionamiento-digitaciones.md) documenta la comparación con el motor anterior, la selección y la galería CGDGGD.
+
+La [nota de pulido y validación](docs/pulido-personal-v94.md) registra la referencia visual y el alcance de las pruebas.
