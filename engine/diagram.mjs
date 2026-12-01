@@ -18,11 +18,11 @@ export function svgDiagram(shape,notes) {
     label+' de sexta a primera">';
   for (let i=0;i<=rows;i++) {
     const nut=i===0&&start===1;
-    svg+='<line x1="'+padL+'" y1="'+y(i)+'" x2="'+x(5)+'" y2="'+y(i)+
+    svg+='<line class="'+(nut?"diag-nut":"diag-fret")+'" x1="'+padL+'" y1="'+y(i)+'" x2="'+x(5)+'" y2="'+y(i)+
       '" stroke="'+(nut?"#e0e5e0":"#5d696b")+'" stroke-width="'+(nut?3:1)+'"/>';
   }
   for (let i=0;i<6;i++) {
-    svg+='<line x1="'+x(i)+'" y1="'+padT+'" x2="'+x(i)+'" y2="'+y(rows)+
+    svg+='<line class="diag-string" x1="'+x(i)+'" y1="'+padT+'" x2="'+x(i)+'" y2="'+y(rows)+
       '" stroke="#708080" stroke-width="'+(2-i*.2)+'"/>';
   }
   if (start>1) svg+='<text x="12" y="'+(centerY(0)+4)+
@@ -35,16 +35,16 @@ export function svgDiagram(shape,notes) {
   }
   for (const {fret,string,row} of points) {
     const i=6-string;
-    svg+='<g data-string="'+string+'" data-fret="'+(fret<0?"x":fret)+'"><text x="'+x(i)+
+    svg+='<g data-string="'+string+'" data-fret="'+(fret<0?"x":fret)+'"><text class="diag-label" x="'+x(i)+
       '" y="13" fill="#b5c0bb" font-size="11" font-weight="650" text-anchor="middle">'+notes[i]+'</text>';
     if (fret<0) {
-      svg+='<text x="'+x(i)+'" y="29" text-anchor="middle" fill="#b5c0bb" font-size="13">×</text>';
+      svg+='<text class="diag-label" x="'+x(i)+'" y="29" text-anchor="middle" fill="#b5c0bb" font-size="13">×</text>';
     } else if (fret===0) {
-      svg+='<circle cx="'+x(i)+'" cy="24" r="4" fill="none" stroke="#b5c0bb" stroke-width="1.6"/>';
+      svg+='<circle cx="'+x(i)+'" cy="24" r="4" fill="none" stroke="#b5c0bb" stroke-width="1.6" class="diag-open"/>';
     } else {
       const cy=centerY(row);
-      svg+='<circle cx="'+x(i)+'" cy="'+cy+'" r="8" fill="#dfba7b"/>'+
-        '<text x="'+x(i)+'" y="'+(cy+3.6)+'" font-size="10" text-anchor="middle" fill="#252018" font-weight="700">'+
+      svg+='<circle cx="'+x(i)+'" cy="'+cy+'" r="8" fill="#dfba7b" class="diag-mark"/>'+
+        '<text x="'+x(i)+'" y="'+(cy+3.6)+'" font-size="10" text-anchor="middle" fill="#252018" font-weight="700" class="diag-number">'+
         fret+'</text>';
     }
     svg+='</g>';
