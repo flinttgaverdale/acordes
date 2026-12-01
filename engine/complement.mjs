@@ -1,7 +1,7 @@
-import { chordPcs, identify, mod12, pitchClasses, QUALITIES, unique } from "./theory.mjs";
+import { chordPcs, identify, mod12, pcOf, pitchClasses, QUALITIES, unique } from "./theory.mjs";
 import { makeVoicing, mergeVoicings, seedVoicings } from "./library.mjs";
 import { principalVoicings, searchFingerings } from "./generation.mjs";
-import { classify } from "./sonority.mjs";
+import { classify, differentVoicing } from "./sonority.mjs";
 import { TUNINGS } from "./tunings.mjs";
 
 function colorIntervals(chord) {
@@ -14,50 +14,51 @@ function colorIntervals(chord) {
   return [];
 }
 
-export function analyzePair(base, lead, chord, scale = null) {
+export function analyzePair(base,lead,chord,scale = null) {
+  const formula = QUALITIES[chord.qual];
+  const wanted = formula.int.map(mod12);
   const baseRelative = base.pcs.map(n => mod12(n-chord.pc));
   const leadRelative = lead.pcs.map(n => mod12(n-chord.pc));
-  const added = leadRelative.filter(n => !baseRelative.includes(n)).sort((a,b) => a-b);
+  const added = leadRelative.filter(n => !baseRelative.includes(n) && !wanted.includes(n)).sort((a,b) => a-b);
   const colors = colorIntervals(chord);
   const sanctioned = !added.length || colors.some(group => added.every(n => group.includes(n)));
-  const common = unique(base.midi.filter(n => lead.midi.includes(n)));
-  const notes = base.midi.concat(lead.midi);
-  const result = identify(notes,chord);
-  const severe = [];
-  const tensions = [];
+  const baseMidi = unique(base.midi), leadMidi = unique(lead.midi);
+  const common = baseMidi.filter(n => leadMidi.includes(n));
+  const midi = unique(baseMidi.concat(leadMidi));
+  const bassMidi = midi[0], topMidi = midi.at(-1);
+  const result = identify(midi,chord);
+  const severe = [], tensions = [];
   let lowDensity = 0;
-  for (const a of base.midi) for (const b of lead.midi) {
+  for (const a of baseMidi) for (const b of leadMidi) {
     const distance = Math.abs(a-b);
-    const otherPitch = mod12(b-chord.pc);
-    const originalPitch = mod12(a-chord.pc);
     if (a < 51 && b < 51 && distance > 0 && distance < 5) lowDensity++;
-    if (!added.includes(otherPitch)) continue;
-    if (distance === 1 || distance === 13) {
-      const thirdAgainstFourth = originalPitch === 4 && otherPitch === 5;
-      const low = Math.min(a,b) < 52;
-      if ((thirdAgainstFourth && (distance === 1 || low)) || (low && distance === 1)) severe.push([a,b]);
-      else tensions.push([a,b]);
-    }
-    if (originalPitch === 4 && otherPitch === 5 && Math.abs(a-b) > 1 && distance !== 13) tensions.push([a,b]);
   }
-  // Evalúa también una cuarta añadida contra la tercera dentro del acompañamiento.
-  if (added.includes(5)) {
-    for (const a of lead.midi.filter(n => mod12(n-chord.pc) === 4)) {
-      for (const b of lead.midi.filter(n => mod12(n-chord.pc) === 5)) {
-        const distance = Math.abs(a-b);
-        if (distance === 1 || (distance === 13 && Math.min(a,b) < 52)) severe.push([a,b]);
-        else tensions.push([a,b]);
+  for (const color of leadMidi.filter(n=>added.includes(mod12(n-chord.pc)))) {
+    const degree = mod12(color-chord.pc);
+    for (const note of midi) {
+      const known = mod12(note-chord.pc);
+      const distance = Math.abs(note-color);
+      const againstThird = known === 4 && degree === 5;
+      const low = Math.min(note,color) < 52;
+      if ((againstThird && (distance === 1 || (distance === 13 && low))) || (low && distance === 1)) {
+        severe.push([note,color]);
+      } else if (againstThird || distance === 1 || distance === 13) {
+        tensions.push([note,color]);
       }
     }
   }
+  const combined = unique(midi.map(n=>mod12(n-chord.pc)));
+  const conflicts = [[3,4],[10,11]].some(([a,b])=>combined.includes(a) && combined.includes(b) &&
+    (added.includes(a) || added.includes(b)));
+  const bassColor = !baseMidi.includes(bassMidi) && added.includes(mod12(bassMidi-chord.pc));
+  const wrongBass = chord.bass && mod12(bassMidi)!==pcOf(chord.bass);
   const tonalOutliers = scale ? added.filter(n => !scale.has(mod12(chord.pc+n))).length : 0;
-  const qualityConflict = added.includes(3) && baseRelative.includes(4) ||
-    added.includes(4) && (baseRelative.includes(3) || chord.qual.startsWith("sus"));
-  const unresolved = added.length > 0 && !result.exact;
-  const contextual = tensions.length > 0 || tonalOutliers > 0 || unresolved;
-  const compatible = sanctioned && !qualityConflict && severe.length === 0;
+  const contextual = tensions.length>0 || tonalOutliers>0;
+  const compatible = sanctioned && !conflicts && !wrongBass && !bassColor && !severe.length &&
+    result.exact && base.grip.playable && lead.grip.playable;
+  const newRegister = leadMidi.filter(n=>!baseMidi.includes(n)).length;
   return { compatible, contextual, added, result, common, tensions, severe, lowDensity, tonalOutliers,
-    midi:unique(notes), pcs:pitchClasses(notes), bassMidi:Math.min(...notes), topMidi:Math.max(...notes) };
+    midi, pcs:pitchClasses(midi), bassMidi, topMidi, newRegister };
 }
 
 const leadCache = new Map();
@@ -65,40 +66,48 @@ export function leadVoicings(tuning,chord) {
   const key = tuning+":"+chord.name;
   if (leadCache.has(key)) return leadCache.get(key);
   const wanted = chordPcs(chord.pc,chord.qual);
-  const found = new Map();
+  const found = new Map(), profiles = new Set();
   for (const additions of [[]].concat(colorIntervals(chord))) {
-    const required = additions.map(n => mod12(chord.pc+n)).filter(n => !wanted.includes(n));
-    if (additions.length && !required.length) continue;
+    const required = unique(additions.map(n => mod12(chord.pc+n)).filter(n => !wanted.includes(n)));
+    const profile = required.join(",");
     const allowed = unique(wanted.concat(required));
-    if (allowed.length > 7) continue;
-    const raw = searchFingerings(tuning,{allowed,required,maxStrings:5});
-    const zones = [[],[],[],[]];
+    if (profiles.has(profile) || allowed.length > 7) continue;
+    if (required.length && !identify(allowed.map(n=>60+n),{...chord,bass:null}).exact) continue;
+    profiles.add(profile);
+    const raw = searchFingerings(tuning,{allowed,required,allowSinglePitch:!required.length});
+    const groups = new Map();
     for (const shape of raw) {
       const notes = shape.frets.flatMap((f,i) => f < 0 ? [] : [TUNINGS[tuning].midi[i]+f]);
       const shared = pitchClasses(notes).filter(pc => wanted.includes(pc)).length;
       if (!shared || (required.length >= 2 && shared < 2)) continue;
       const open = shape.frets.filter(f => f === 0).length;
-      const rank = open*2.7 + Math.min(shared,3)*1.5 + (notes.length <= 4 ? 1 : 0)
-        - shape.grip.cost*1.6 - shape.grip.minF*.30;
-      const zone = shape.grip.minF < 3 ? 0 : shape.grip.minF < 6 ? 1 : shape.grip.minF < 10 ? 2 : 3;
-      zones[zone].push({shape,rank,top:Math.max(...notes)});
+      const {grip} = shape;
+      const span = Math.max(...notes)-Math.min(...notes);
+      const splitG = tuning==="cgdggd" && (
+        shape.frets[3]===0 && shape.frets[4]>0 || shape.frets[4]===0 && shape.frets[3]>0);
+      const rank = Math.min(open,2)*.9 + Math.min(shared,3)*.65 + Math.min(span,24)*.04 + Number(splitG)*.75
+        - grip.cost - grip.review.length - grip.minF*.13;
+      const zone = grip.minF < 3 ? 0 : grip.minF < 6 ? 1 : grip.minF < 10 ? 2 : 3;
+      const family = notes.length <= 3 ? "sparse" : notes.length === 6 ? "full" : "middle";
+      const group = zone+family+(open && grip.minF>=6 ? "open" : "");
+      if (!groups.has(group)) groups.set(group,[]);
+      groups.get(group).push({shape,rank,top:Math.max(...notes)});
     }
-    for (const zone of zones) {
-      zone.sort((a,b) => b.rank-a.rank);
+    for (const group of groups.values()) {
+      group.sort((a,b) => b.rank-a.rank);
       const tops = new Map();
       let kept = 0;
-      for (const {shape,top} of zone) {
+      for (const {shape,top} of group) {
         const used = tops.get(top) ?? 0;
-        if (used >= 3) continue;
+        if (used >= 2) continue;
         tops.set(top,used+1);
         const id = shape.frets.join(",");
         if (!found.has(id)) found.set(id,makeVoicing(tuning,chord,shape.frets,"complementaria",undefined,shape.grip));
-        kept++;
-        if (tops.size >= 8 || kept >= 14) break;
+        if (++kept >= 6) break;
       }
     }
   }
-  const seeds = seedVoicings(tuning,chord,"complementaria");
+  const seeds = seedVoicings(tuning,chord,"complementaria").filter(v=>v.grip.playable);
   const result = mergeVoicings(seeds.concat([...found.values()]));
   if (leadCache.size >= 12) leadCache.delete(leadCache.keys().next().value);
   leadCache.set(key,result);
@@ -106,54 +115,66 @@ export function leadVoicings(tuning,chord) {
 }
 
 function scorePair(base,lead,analysis) {
-  const stringCount = lead.midi.length;
-  const color = analysis.result.exact ? analysis.added.length : 0;
-  const openUnison = lead.tuning === "cgdggd" && lead.frets[3] === 0 && lead.frets[4] === 0;
-  const sharedPedal = analysis.common.some(n => lead.midiByString.some((m,i) => m === n && lead.frets[i] === 0));
-  const sameRegister = Math.abs(lead.topMidi-base.topMidi) <= 5 && Math.abs(lead.bassMidi-base.bassMidi) <= 7;
-  const authored = lead.sources.some(s => s.type === "original");
-  return Math.min(color,1)*7 + Math.max(0,color-1)*2 + lead.openStrings.length*2.7 + Number(openUnison)*4 + Number(sharedPedal)*3
-    + Number(lead.characteristics.octaves)*2 + Number(authored)*3
-    + Math.min(1,analysis.common.length)*2 + Number(lead.harmony.exact)*3
-    + (stringCount <= 4 ? 3 : 0) - (stringCount === 2 ? 2 : 0) - lead.grip.cost*1.3
-    - analysis.lowDensity*4 - analysis.tensions.length*3 - analysis.tonalOutliers*5
-    - Number(analysis.contextual)*5 - Number(sameRegister && stringCount === 5)*4
-    - lead.grip.maxF*.28;
+  const open = lead.openStrings.length;
+  const span = lead.topMidi-lead.bassMidi;
+  const pedal = lead.midiByString.some((n,i)=>lead.frets[i]===0 && base.midi.includes(n));
+  const openHigh = open && lead.grip.minF>=6 && span>=17;
+  const unisonG = lead.tuning==="cgdggd" && lead.frets[3]===0 && lead.frets[4]===0;
+  const splitG = lead.tuning==="cgdggd" && (
+    lead.frets[3]===0 && lead.frets[4]>0 || lead.frets[4]===0 && lead.frets[3]>0);
+  const repeatedLayout = analysis.newRegister===0 && lead.midi.length>=base.midi.length;
+  const crosses = lead.bassMidi<base.bassMidi-5;
+  return Math.min(open,2)*.95 + Number(openHigh)*1.8 + Number(pedal)*1.25
+    + Number(unisonG)*1.25 + Number(splitG)*.9 + Number(lead.characteristics.octaves)*.75
+    + Math.min(analysis.newRegister,3)*1.35 + Number(lead.harmony.complete)*1.25
+    + (analysis.added.length===1 ? 2.45 : analysis.added.length ? 1.7 : 0)
+    - Number(repeatedLayout)*3.2 - Number(crosses)*1.7 - lead.grip.cost*1.35
+    - lead.grip.review.length*1.65 - analysis.lowDensity*2.7
+    - Math.min(analysis.tensions.length,3)*2.1 - analysis.tonalOutliers*3.1 - lead.grip.maxF*.09;
 }
 
-export function pairVoicings(tuning,chord,{base = principalVoicings(tuning,chord)[0],scale = null,limit = 4} = {}) {
+export function pairVoicings(tuning,chord,{base = principalVoicings(tuning,chord)[0],scale = null,limit = 4,
+  continuity = () => 0} = {}) {
   if (!base || limit < 1) return [];
-  const candidates = leadVoicings(tuning,chord)
-    .filter(lead => lead.id !== base.id)
-    .flatMap(lead => {
-      const analysis = analyzePair(base,lead,chord,scale);
-      if (!analysis.compatible || (analysis.added.length && !analysis.result.exact)) return [];
-      const categories = classify(base,lead,analysis);
-      return [{ base,lead,analysis,categories,score:scorePair(base,lead,analysis) }];
-    }).sort((a,b) => b.score-a.score || a.lead.id.localeCompare(b.lead.id));
+  const candidates = leadVoicings(tuning,chord).flatMap(lead => {
+    if (lead.id===base.id) return [];
+    const analysis = analyzePair(base,lead,chord,scale);
+    if (!analysis.compatible) return [];
+    const pair = {base,lead,analysis,categories:classify(base,lead,analysis),score:scorePair(base,lead,analysis)};
+    pair.rank = pair.score+Math.max(-1,Math.min(1,continuity(pair)));
+    return [pair];
+  }).sort((a,b) => b.rank-a.rank || a.lead.id.localeCompare(b.lead.id));
   const selected = [];
-  const results = new Set();
-  const styles = new Set();
-  function add(pair) {
-    selected.push(pair);
-    results.add(pair.analysis.result.name.replace(/\/[A-G][#b]{0,2}$/,""));
-    styles.add(pair.categories[0]);
-  }
+  const best = candidates[0]?.rank ?? -Infinity;
   const reference = candidates.find(p => p.lead.sources.some(s => s.type === "user"));
-  if (reference) add(reference);
-  const independent = candidates.find(p => p.lead.tuning === "cgdggd" && !p.analysis.contextual &&
-    p.lead.sources.some(s => s.type === "original"));
-  if (independent && selected.length < limit) add(independent);
-  for (const pass of [0,1,2]) {
-    for (const pair of candidates) {
-      if (selected.length >= limit) return selected;
-      if (selected.includes(pair)) continue;
-      const symbol = pair.analysis.result.name.replace(/\/[A-G][#b]{0,2}$/,"");
-      if (pass === 0 && (results.has(symbol) || pair.analysis.contextual)) continue;
-      if (pass === 1 && styles.has(pair.categories[0])) continue;
-      const similar = selected.some(s => s.lead.frets.filter((f,i) => f !== pair.lead.frets[i]).length < 2);
-      if (!similar || pass === 2) add(pair);
+  if (reference) selected.push(reference);
+
+  while (selected.length<limit) {
+    const remaining = candidates.filter(p=>selected.every(s=>differentVoicing(s.lead,p.lead)));
+    if (!remaining.length) break;
+    const acceptable = remaining.filter(p=>p.rank>=best-9 && (!p.analysis.contextual || p.rank>=best-4));
+    if (selected.length>=3 && !acceptable.length) break;
+    const available = acceptable.length ? acceptable : remaining;
+    const unused = available.filter(p=>!p.analysis.added.length ||
+      selected.every(s=>p.analysis.result.quality!==s.analysis.result.quality));
+    const pool = unused.length ? unused : available;
+    const symbols = new Set(selected.map(p=>p.analysis.result.quality));
+    const hasPure = selected.some(p=>!p.analysis.added.length);
+    const hasColor = selected.some(p=>p.analysis.added.length);
+    let pick, winning = -Infinity;
+    for (const p of pool) {
+      const variant = selected.length ? Math.min(...selected.map(s=>Math.max(
+        Math.abs(s.lead.topMidi-p.lead.topMidi),Math.abs(s.lead.bassMidi-p.lead.bassMidi)))) : 0;
+      const style = p.categories.some(c=>selected.every(s=>!s.categories.includes(c)));
+      const needed = selected.length>0 && (p.analysis.added.length ? !hasColor && !p.analysis.contextual : !hasPure);
+      const rank = p.rank + Math.min(variant,12)*.27 + Number(style)*1.35
+        + Number(!symbols.has(p.analysis.result.quality))*1.1 + Number(needed)*2.8;
+      if (rank>winning) {
+        pick=p;
+        winning=rank;
+      }
     }
+    selected.push(pick);
   }
   return selected;
 }

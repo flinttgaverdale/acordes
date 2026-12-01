@@ -1,4 +1,4 @@
-import { chordMidiLabel, chordPcs, identifyVoicing, mod12, parseChord, pitchClasses, QUALITIES, relative } from "./theory.mjs";
+import { chordMidiLabel, chordPcs, identifyVoicing, mod12, namedMidi, parseChord, pcOf, pitchClasses, QUALITIES, relative } from "./theory.mjs";
 import { stringMidi, TUNINGS } from "./tunings.mjs";
 import { describeGrip } from "./grip.mjs";
 
@@ -44,7 +44,10 @@ export function makeVoicing(tuning, chord, frets, role, sources = [computed], gr
   const intervals = relative(midi,chord.pc);
   const q = QUALITIES[chord.qual];
   const harmony = identifyVoicing(midi,chord);
-  const noteNames = midi.map(n => chordMidiLabel(n,harmony.root ? harmony : chord,harmony.quality));
+  const label = n => chord.bass && n === midi[0] && mod12(n) === pcOf(chord.bass)
+    ? namedMidi(n,chord.bass) : chordMidiLabel(n,harmony.root ? harmony : chord,harmony.quality);
+  const noteNames = midi.map(label);
+  const notesByString = midiByString.map(n => n === null ? null : label(n));
   const openStrings = frets.flatMap((f,i) => f === 0 ? [6-i] : []);
   const mutedStrings = frets.flatMap((f,i) => f < 0 ? [6-i] : []);
   const characteristics = {
@@ -58,7 +61,7 @@ export function makeVoicing(tuning, chord, frets, role, sources = [computed], gr
   const topMidi = midi.at(-1);
   return {
     id:tuning+":"+frets.map(n => n < 0 ? "x" : n).join("-"), tuning, reference:chord.name,
-    role, name:harmony.name, harmony, frets:[...frets], midiByString, midi, noteNames, pcs, intervals,
+    role, name:harmony.name, harmony, frets:[...frets], midiByString, notesByString, midi, noteNames, pcs, intervals,
     bassMidi, topMidi, rootBass:mod12(bassMidi) === chord.pc, extensions:harmony.extensions,
     omissions:q.int.filter(n => !intervals.includes(mod12(n))),
     openStrings, mutedStrings, grip, difficulty:grip.difficulty,
@@ -106,5 +109,9 @@ export function libraryRecords() {
 export function hasCompleteChord(voicing, chord) {
   const expected = chordPcs(chord.pc,chord.qual);
   const allowed = expected.concat(QUALITIES[chord.qual].optional.map(n => mod12(chord.pc+n)));
-  return expected.every(n => voicing.pcs.includes(n)) && voicing.pcs.every(n => allowed.includes(n));
+  const bass = chord.bass ? pcOf(chord.bass) : null;
+  if (bass !== null && mod12(voicing.bassMidi) !== bass) return false;
+  const pedal = bass !== null && !allowed.includes(bass) && voicing.midi.filter(n => mod12(n)===bass).length===1;
+  return expected.every(n => voicing.pcs.includes(n)) &&
+    voicing.pcs.every(n => allowed.includes(n) || pedal && n===bass);
 }

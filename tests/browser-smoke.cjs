@@ -61,8 +61,10 @@ async function smoke(browser, width, height) {
 
     await page.locator('#duoView').click();
     assert.ok(await page.locator('#duoPairs .duo-main').isVisible());
+    await page.locator('[data-degree="0"]').click();
     await page.locator('#motionPanel > summary').click();
-    await page.waitForFunction(() => document.querySelectorAll('#motionSteps .motion-phase').length === 2);
+    assert.match(await page.locator('#motionLabel').innerText(),/C → G/);
+    assert.ok(await page.locator('#motionBody').isVisible());
     await validateLayout(page, 'Dúo y conducción de voces');
     if (shots) {
       await page.evaluate(() => document.fonts.ready);

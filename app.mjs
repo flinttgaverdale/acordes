@@ -90,19 +90,18 @@ function drawResults() {
  const chord=parseChord(currentChord().name);
  const isPiano=instrument==="piano";
  el("duoSwitch").hidden=isPiano;
- el("engineInfo").hidden=isPiano;
  el("duoPairs").hidden=isPiano || !guitar.isDuo();
  el("shapes").hidden=!isPiano && guitar.isDuo();
  if(isPiano){
   renderPiano(chord);
+  guitar.resetContext();
   motion.update(null);
   return;
  }
  const scale=scalePcs(currentMode==="min"?currentKey.slice(0,-1):currentKey,currentMode);
  el("chosenChord").textContent=chord.name;
  el("notesLine").textContent=QUALITIES[chord.qual].int.map(n=>degreeNote(chord.root,n,chord.qual)).join(" · ");
- guitar.render(tuningId,chord,scale);
- motion.update({tuningId,chord,scale,visible:guitar.isDuo()});
+ motion.update(guitar.render(tuningId,chord,scale));
 }
 
 function render(){drawCircle();drawChords();drawResults();}

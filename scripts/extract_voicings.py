@@ -458,7 +458,7 @@ def finalize(record, ocr, reviewed_header=None):
         result.update(
             note_names=[pitch_name(n%12,"b" in (raw_label[:2] or ""))+str(n//12-1) for n in sorted(sounding)],
             source="book_vector",
-            role="principal" if result["type"] == "Standard Shapes" else "complementaria",
+            role=None,  # La etiqueta editorial se conserva en type.
             id=result["tuning"]+":"+"-".join("x" if f < 0 else str(f) for f in frets),
             midi_by_string=midi,midi=sorted(sounding),pitch_classes=sorted({n%12 for n in sounding}),
             bass=min(sounding),top=max(sounding),
