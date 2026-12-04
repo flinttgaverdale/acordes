@@ -1,0 +1,43 @@
+name: Validate Acordes
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test --test-isolation=none tests/engine.test.mjs tests/favorites.test.mjs
+      - run: npm install --no-save playwright@1.65.1
+      - run: npx playwright install --with-deps chromium
+      - name: Start app and previous revision
+        run: |
+          git worktree add --detach /tmp/acordes-v20 cb1bf12671e9a9bd78b8a6d45b4672b45dc01063
+          python3 -m http.server 4253 > /tmp/acordes-server.log 2>&1 &
+          mkdir -p captures
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4253/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Browser, offline and installed-PWA tests
+        env:
+          ACORDES_TEST_URL: http://127.0.0.1:4253/
+          ACORDES_SCREENSHOTS: captures
+          ACORDES_V20_DIR: /tmp/acordes-v20
+        run: |
+          node tests/browser-smoke.cjs
+          node tests/browser-arrangement.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acordes-capturas
+          path: captures/
+          if-no-files-found: ignore

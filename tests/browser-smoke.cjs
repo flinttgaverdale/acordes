@@ -40,6 +40,18 @@ async function smoke(browser, width, height) {
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     assert.ok(await page.evaluate(async () => (await caches.keys()).includes('cinematico-studio-test')));
 
+    assert.ok(await page.locator('#welcomeCover').isVisible(),'Cover opens first');
+    assert.equal(await page.locator('#studioShell').isVisible(),false);
+    assert.ok((await page.locator('#welcomeEnter').boundingBox()).height>=48);
+    assert.equal(await page.locator('meta[name="acordes-design"]').getAttribute('content'),'senda.2');
+    await validateLayout(page,'Portada');
+    if(shots) {
+      await page.evaluate(()=>document.fonts.ready);
+      await page.screenshot({path:shots+'/acordes-'+width+'-portada.png',fullPage:true});
+    }
+    await page.locator('#welcomeEnter').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#welcomeCover').isVisible(),false);
     assert.equal(await page.locator('#preset').inputValue(), 'openD');
     await page.locator('#preset').selectOption('dadgad');
     assert.equal(await page.locator('#strings').innerText().then(text => text.replace(/\s/g, '')), 'DADGAD');
@@ -101,8 +113,14 @@ async function smoke(browser, width, height) {
     await validateLayout(page, 'Piano e inversiones');
     if (shots) await page.screenshot({ path: shots + '/acordes-' + width + '-piano.png', fullPage: true });
 
+    await page.locator('#welcomeHome').click();
+    assert.ok(await page.locator('#welcomeCover').isVisible());
+    await page.locator('#welcomeEnter').click();
+    assert.ok(await page.locator('.piano-card').first().isVisible(),'Return to cover retains current instrument');
     await context.setOffline(true);
     await page.goto(new URL('./index.html?offline=1', base).href);
+    assert.ok(await page.locator('#welcomeCover').isVisible(),'Cover available offline');
+    await page.locator('#welcomeEnter').click();
     const fonts = await page.evaluate(async () => {
       const faces = await Promise.all([
         document.fonts.load('650 24px Manrope'),

@@ -214,6 +214,21 @@ el("guitarTab").addEventListener("click",()=>switchInstrument("guitar"));
 el("pianoTab").addEventListener("click",()=>switchInstrument("piano"));
 boot();
 
+function showWelcome() {
+ el("studioShell").hidden=true;
+ el("welcomeCover").hidden=false;
+ window.scrollTo(0,0);
+ el("welcomeEnter").focus({preventScroll:true});
+}
+el("welcomeEnter").addEventListener("click",()=>{
+ el("studioShell").hidden=false;
+ el("welcomeCover").hidden=true;
+ window.scrollTo(0,0);
+ el(instrument==="piano"?"pianoTab":"guitarTab").focus({preventScroll:true});
+});
+el("welcomeHome").addEventListener("click",showWelcome);
+window.addEventListener("pageshow",event=>{if(event.persisted)showWelcome();});
+
 if ("serviceWorker" in navigator) {
  const update=el("updateApp");
  let updating=false;

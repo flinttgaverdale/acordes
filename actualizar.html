@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111e16">
+  <title>Actualizar Acordes</title>
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="acordes.css">
+  <style>
+    main { padding:1rem;border:1px solid var(--panel-edge);border-radius:var(--panel-radius);background:var(--panel-ink); max-width: 42rem; margin-inline: auto; }
+    .brand { margin-block-end: 1rem; }
+    p { line-height: 1.6; }
+    .actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 1.5rem; }
+    .actions button { flex: none; }
+    .actions a { display: inline-flex; align-items: center; min-height: 48px; color: var(--mint); }
+    .actions button:disabled { opacity: .65; cursor: wait; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="panel">
+      <div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 7h7v26H7zM17 7h7v26h-7zM27 7h7v26h-7z" fill="currentColor"/><path class="mark-strings" d="M3 14h34M3 24h34" stroke-width="2.5"/></svg><h1>Actualizar Acordes</h1></div>
+      <p>La versión del diseño aparece en la portada y al pie del estudio.</p>
+      <p>El estudio se abrirá en esta pestaña. Las demás pestañas seguirán abiertas.</p>
+      <div class="actions">
+        <button class="primary" style="background:var(--mint);color:var(--ink-on-accent)" type="button" id="update">Actualizar y abrir</button>
+        <a href="./">Abrir el estudio</a>
+      </div>
+      <p id="status" role="status"></p>
+    </main>
+  </div>
+  <script>
+    const button = document.getElementById('update');
+    const status = document.getElementById('status');
+
+    function awaitState(worker, states) {
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => finish(reject, new Error('Tiempo de espera agotado')), 30000);
+        function finish(callback, value) {
+          clearTimeout(timeout);
+          worker.removeEventListener('statechange', check);
+          callback(value);
+        }
+        function check() {
+          if (states.includes(worker.state)) finish(resolve, worker.state);
+        }
+        worker.addEventListener('statechange', check);
+        check();
+      });
+    }
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      status.textContent = 'Comprobando la actualización…';
+      try {
+        const registration = await navigator.serviceWorker?.getRegistration();
+        if (registration) {
+          if (!registration.waiting && !registration.installing) {
+            if (!navigator.onLine) throw new Error('Sin conexión');
+            await registration.update();
+          }
+          const installing = registration.installing;
+          if (installing && await awaitState(installing, ['installed', 'activating', 'activated', 'redundant']) === 'redundant') {
+            throw new Error('Descarga incompleta');
+          }
+          const waiting = registration.waiting;
+          if (waiting) {
+            const activation = awaitState(waiting, ['activated', 'redundant']);
+            waiting.postMessage('activate-update');
+            if (await activation !== 'activated') throw new Error('Versión descartada');
+          }
+        }
+        location.replace('./');
+      } catch {
+        status.textContent = 'No se pudo aplicar la actualización. Comprueba la conexión y vuelve a intentarlo.';
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
