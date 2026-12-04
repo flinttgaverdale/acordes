@@ -13,7 +13,8 @@ const versions = {
   17:process.env.ACORDES_V17_DIR,
   18:process.env.ACORDES_V18_DIR,
   19:process.env.ACORDES_V19_DIR,
-  20:repo,
+  20:process.env.ACORDES_V20_DIR,
+  21:repo,
 };
 const shots = process.env.ACORDES_SCREENSHOTS;
 const axe = process.env.ACORDES_AXE_SCRIPT;
@@ -40,6 +41,8 @@ async function arrange() {
     assert.equal(installabilityErrors.length,0,
       JSON.stringify(installabilityErrors));
 
+    assert.ok(await page.locator('#welcomeCover').isVisible());
+    await page.locator('#welcomeEnter').click();
     const preset=page.locator('#preset');
     assert.equal(await page.locator('#soloView').getAttribute('aria-pressed'),'true');
     assert.ok(await page.locator('#shapes .diag').count()>=3);
@@ -147,6 +150,8 @@ async function arrange() {
 
     await page.context().setOffline(true);
     await page.reload();
+    assert.ok(await page.locator('#welcomeCover').isVisible());
+    await page.locator('#welcomeEnter').click();
     assert.equal(await preset.inputValue(),'cgdggd');
     assert.ok(await page.locator('#shapes .diag').first().isVisible());
     assert.equal(await favorite.getAttribute('aria-pressed'),'true');
@@ -162,8 +167,8 @@ async function arrange() {
 }
 
 async function update() {
-  if (!versions[19]) return;
-  const sequence=versions[17]&&versions[18] ? [17,18,19,20] : [19,20];
+  if (!versions[20]) return;
+  const sequence=versions[17]&&versions[18]&&versions[19] ? [17,18,19,20,21] : [20,21];
   let revision=sequence[0];
   const server=http.createServer(async (req,res)=>{
     const url=new URL(req.url,'http://localhost');
@@ -199,10 +204,20 @@ async function update() {
     await control.waitForFunction(()=>navigator.serviceWorker.controller);
     const setup=await context.newCDPSession(control);
     assert.equal((await setup.send('Page.getAppManifest')).manifest.id,manifestId);
-    await setup.send('PWA.install',{manifestId,installUrlOrBundleUrl:local});
-    await setup.send('PWA.changeAppUserSettings',{manifestId,displayMode:'standalone'});
-    let page=await launchInstalled(control);
-    await control.close();
+    let installed=false;
+    let page=control;
+    try {
+      await setup.send('PWA.install',{manifestId,installUrlOrBundleUrl:local});
+      await setup.send('PWA.changeAppUserSettings',{manifestId,displayMode:'standalone'});
+      page=await launchInstalled(control);
+      installed=true;
+      await control.close();
+    } catch (error) {
+      // Some Chromium builds do not implement installation via CDP. Keep
+      // the persistent-profile update and offline assertions mandatory.
+      if(!/Protocol error \(PWA\.install\): .*wasn't found/.test(String(error))) throw error;
+      console.log('LIMIT: PWA.install is unavailable in this Chromium; testing the update in a persistent profile, not standalone launch.');
+    }
     await page.locator('#preset').selectOption('dadgad');
     for (const next of sequence.slice(1)) {
       const current=revision;
@@ -219,8 +234,13 @@ async function update() {
           return registration?.active?.state==='activated' && !registration.waiting &&
             !(await caches.keys()).includes('acordes-circulo-v17');
         },local);
-        page=await launchInstalled(control);
-        await control.close();
+        if(installed){
+          page=await launchInstalled(control);
+          await control.close();
+        }else{
+          page=control;
+          await page.goto(manifestId);
+        }
       } else {
         await Promise.all([
           page.waitForEvent('framenavigated',{predicate:frame=>frame===page.mainFrame()}),
@@ -238,10 +258,12 @@ async function update() {
     assert.equal((await upgraded.send('Page.getAppManifest')).manifest.id,manifestId);
     await context.setOffline(true);
     await page.goto(local+'index.html?offline=1');
+    assert.ok(await page.locator('#welcomeCover').isVisible(),'Updated installed PWA opens its cover offline');
+    await page.locator('#welcomeEnter').click();
     assert.equal(await page.locator('#preset').inputValue(),'dadgad');
     assert.ok(await page.locator('#shapes .diag').first().isVisible());
     assert.ok(await page.locator('#favoriteToggle').isVisible());
-    console.log('PASS PWA instalada en Chromium, actualización '+sequence.map(v=>'v'+v).join('→')+' con ID y afinación persistentes e inicio offline');
+    console.log('PASS '+(installed?'PWA instalada en Chromium':'Actualización en perfil persistente Chromium')+', '+sequence.map(v=>'v'+v).join('→')+' con ID y afinación persistentes e inicio offline');
   } finally {
     await context.close();
     await fs.rm(profile,{recursive:true,force:true});

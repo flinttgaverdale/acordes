@@ -3,18 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#151416">
+  <meta name="theme-color" content="#111e16">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Acordes">
-  <title>Acordes Studio</title>
+  <title>Acordes Studio · Guitarra y piano</title>
+  <meta name="acordes-design" content="senda.2">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="acordes.css">
 </head>
 <body>
+  <main id="welcomeCover" class="welcome-cover" aria-labelledby="welcomeTitle">
+    <div class="welcome-content">
+      <svg class="brand-mark welcome-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 7h7v26H7zM17 7h7v26h-7zM27 7h7v26h-7z" fill="currentColor"/><path class="mark-strings" d="M3 14h34M3 24h34" stroke-width="2.5"/></svg>
+      <h1 id="welcomeTitle"><b>Acordes</b> Studio</h1>
+      <p class="welcome-subtitle">Guitarra y piano</p>
+      <p class="welcome-line">Nuevas formas de tocar.<br>Nuevas formas de sonar.</p>
+      <div class="welcome-palette" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <button type="button" id="welcomeEnter">Entrar al estudio <span aria-hidden="true">→</span></button>
+      <p class="welcome-version">Diseño Senda · v21</p>
+    </div>
+  </main>
+  <div id="studioShell" hidden>
   <header class="studio-header">
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 7h7v26H7zM17 7h7v26h-7zM27 7h7v26h-7z" fill="currentColor"/><path class="mark-strings" d="M3 14h34M3 24h34" stroke-width="2.5"/></svg>
@@ -97,9 +110,15 @@
         </div>
         <p id="favoritesStatus" role="status"></p>
       </details>
-      <button type="button" id="updateApp" hidden>Actualizar Acordes</button>
+      
     </section>
   </main>
+  <footer class="studio-footer">
+    <button type="button" id="welcomeHome">Volver a la portada</button>
+    <span>Acordes Studio · Diseño Senda · v21</span>
+  </footer>
+  </div>
+  <button type="button" id="updateApp" hidden>Actualizar Acordes</button>
   <script type="module" src="./app.mjs"></script>
 </body>
 </html>

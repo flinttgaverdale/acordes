@@ -1,0 +1,33 @@
+name: Verify published Acordes
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import time,os
+          from pathlib import Path
+          from urllib.request import urlopen
+          from urllib.error import URLError
+          base='https://flinttgaverdale.github.io/acordes/'
+          pending={'index.html','actualizar.html','acordes.css','app.mjs','service-worker.js','manifest.json'}
+          deadline=time.monotonic()+390
+          while pending and time.monotonic()<deadline:
+              for path in list(pending):
+                  try:
+                      with urlopen(base+path+'?verify='+os.environ['GITHUB_SHA'],timeout=8) as response:
+                          if response.read()==Path(path).read_bytes():
+                              pending.remove(path)
+                              print('Verified',path,flush=True)
+                  except URLError as error:
+                      print(path,error,flush=True)
+              if pending: time.sleep(8)
+          assert not pending,pending
+          PY
