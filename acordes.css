@@ -509,3 +509,19 @@ body:has(#updateApp:not([hidden])) {padding-bottom:calc(92px + env(safe-area-ins
  .wheel-sector[aria-pressed="true"] path{fill:Highlight;}
  .wheel-sector[aria-pressed="true"] text{fill:HighlightText;}
 }
+
+/* Refine the cover after inspecting actual 390px Chromium captures:
+   the atmospheric light belongs to the entire viewport, not a boxed card. */
+html:has(#welcomeCover:not([hidden])) {
+ background:radial-gradient(ellipse 32rem 23rem at 48% 42%,#355b3c58,transparent 77%),
+ radial-gradient(ellipse 19rem 26rem at 0% 61%,#b0a15a24,transparent 78%),
+ linear-gradient(155deg,#102018,#0d1813 70%);
+}
+.welcome-cover{background:none;}
+.degree:not(.on) {
+ background:radial-gradient(ellipse 105% 67% at 45% 108%,color-mix(in srgb,var(--degree-tone) 42%,transparent),transparent 90%),
+ linear-gradient(152deg,color-mix(in srgb,var(--degree-tone) 32%,#24342a),#19271f);
+}
+@media(forced-colors:active){
+ html:has(#welcomeCover:not([hidden])),.degree:not(.on){background:Canvas;}
+}

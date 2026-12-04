@@ -33,6 +33,7 @@ jobs:
           ACORDES_SCREENSHOTS: captures
           ACORDES_V20_DIR: /tmp/acordes-v20
         run: |
+          export ACORDES_CHROMIUM="$(node -p "require('playwright').chromium.executablePath()")"
           node tests/browser-smoke.cjs
           node tests/browser-arrangement.cjs
       - uses: actions/upload-artifact@v4
